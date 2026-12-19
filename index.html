@@ -1,1152 +1,1231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title> VIP </title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:ital,wght@0,700;0,900;1,900&family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>HGZY 30</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
     <style>
-        :root {
-            --dk-gold: #e9c023;
-            --dk-gold-dark: #dfb014;
-            --dk-gold-light: #f2cf43;
-            --hg-red: #f95959;
-            --hg-green: #17b15e;
-            --hg-violet: #b659fe;
-            --hg-orange: #ffa84c;
-            --hg-blue: #58a1f5;
-            --bg-light: #f4f6fb;
-            --text-dark: #1e2638;
-            --text-muted: #7b849b;
-            --font-ui: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-            --font-logo: 'Orbitron', sans-serif;
-        }
-        *, *::before, *::after {
-            margin: 0; padding: 0; box-sizing: border-box;
-            user-select: none; -webkit-user-select: none;
-        }
         html, body {
-            height: 100%; width: 100%; overflow: hidden;
-            background: #e9edf5; font-family: var(--font-ui); color: var(--text-dark);
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            overflow: hidden; background: #000;
+            font-family: 'Outfit', 'Inter', 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
         }
 
-        /* 🔐 VIP PASSWORD PANEL (DK WIN GOLD THEME) */
-        .pass-overlay {
-            position: fixed; inset: 0; z-index: 10001; display: flex;
-            align-items: center; justify-content: center; padding: 20px;
-            background: radial-gradient(circle at 50% 18%, rgba(233, 192, 35, 0.28), transparent 55%), #0c0a03;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        .iframe-container {
+            position: absolute; inset: 0; z-index: 1;
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
         }
-        .pass-overlay.show { opacity: 1; pointer-events: auto; }
-        .auth-shell {
-            width: 100%; max-width: 365px; padding: 2px; border-radius: 26px;
-            background: linear-gradient(135deg, #f5d347, rgba(255,220,100,0.45), #c7950a);
-            box-shadow: 0 25px 60px rgba(0,0,0,0.85), 0 0 40px rgba(233,192,35,0.28);
-        }
-        .auth-card {
-            background: rgba(20, 16, 5, 0.95); border-radius: 24px; padding: 28px 22px;
-            display: flex; flex-direction: column; align-items: center; text-align: center;
-        }
-        .auth-badge {
-            display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-logo);
-            font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: #ffe074;
-            background: rgba(233,192,35,0.14); border: 1px solid rgba(233,192,35,0.5);
-            padding: 5px 14px; border-radius: 999px; margin-bottom: 14px;
-        }
-        .pulse-dot {
-            width: 7px; height: 7px; border-radius: 50%; background: #ffcf2b;
-            box-shadow: 0 0 10px #ffcf2b; animation: blink 1s infinite;
-        }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-        .auth-shield {
-            width: 64px; height: 64px; border-radius: 18px;
-            background: linear-gradient(145deg, rgba(233,192,35,0.32), rgba(140,105,0,0.2));
-            border: 1.5px solid rgba(245,211,71,0.72); display: flex;
-            align-items: center; justify-content: center; font-size: 26px; color: #ffd645; margin-bottom: 12px;
-        }
-        .auth-title {
-            font-family: var(--font-logo); font-size: 24px; font-weight: 900;
-            font-style: italic; letter-spacing: 2px; color: #fff; margin-bottom: 4px;
-        }
-        .auth-sub { font-size: 11px; font-weight: 700; color: #e2cb85; letter-spacing: 1.4px; margin-bottom: 20px; }
-        .input-group { width: 100%; position: relative; margin-bottom: 14px; }
-        .input-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #ffd645; font-size: 14px; }
-        .lgn-input {
-            width: 100%; padding: 13px 42px; background: rgba(10,8,2,0.85);
-            border: 1.5px solid rgba(233,192,35,0.45); border-radius: 13px; color: #fff;
-            font-family: var(--font-mono); font-size: 14px; font-weight: 700;
-            letter-spacing: 3px; text-align: center; outline: none;
-        }
-        .pass-toggle {
-            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-            background: none; border: none; color: #e2cb85; cursor: pointer; font-size: 14px;
-        }
-        .lgn-btn {
-            width: 100%; padding: 13px; border: none; border-radius: 13px;
-            background: linear-gradient(135deg, #f3cd39, #d4a10a); color: #1b1402;
-            font-family: var(--font-logo); font-size: 12px; font-weight: 900;
-            letter-spacing: 1.8px; cursor: pointer; display: flex; align-items: center;
-            justify-content: center; gap: 8px; box-shadow: 0 10px 26px rgba(233,192,35,0.4);
-        }
-        .lgn-err { color: #ff758a; font-size: 11px; font-weight: 700; margin-top: 10px; min-height: 15px; }
+        iframe { width: 100%; height: 100%; border: none; display: block; }
 
-        /* 📱 DK WIN 30SEC APP SHELL */
-        .fp {
-            position: fixed; inset: 0; z-index: 10002; display: none; flex-direction: column;
-            max-width: 460px; margin: 0 auto; background: var(--bg-light);
-            box-shadow: 0 0 40px rgba(0,0,0,0.15); overflow: hidden;
+        /* Visual Effects Layer */
+        .effects-layer {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden;
         }
-        .fp.vis { display: flex; }
+        .firefly {
+            position: absolute; width: 4px; height: 4px; background: #fffb00;
+            border-radius: 50%; box-shadow: 0 0 8px #fffb00, 0 0 16px #fffb00;
+            opacity: 0; animation: flyAround 6s infinite ease-in-out;
+        }
+        @keyframes flyAround {
+            0% { transform: translate(0, 0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            50% { transform: translate(40px, -50px) scale(1.5); opacity: 0.8; }
+            80% { opacity: 1; }
+            100% { transform: translate(80px, -100px) scale(0.8); opacity: 0; }
+        }
+        .falling-ball {
+            position: absolute; top: -20px; border-radius: 50%;
+            animation: dropBall linear infinite;
+        }
+        @keyframes dropBall {
+            0% { top: -20px; opacity: 0; transform: translateX(0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 105vh; opacity: 0; transform: translateX(20px); }
+        }
 
-        .dk-top-header {
-            flex-shrink: 0; background: linear-gradient(180deg, #ecc531 0%, #e9bf23 100%);
-            color: #fff; padding: 10px 14px 8px; z-index: 10;
+        /* --- WIN / LOSS Banner (Top Over Game) --- */
+        .game-result-overlay {
+            position: fixed; top: 46px; left: 50%;
+            transform: translateX(-50%) translateY(-18px) scale(0.75);
+            z-index: 10050; pointer-events: none; opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            min-width: 235px; padding: 16px 28px; border-radius: 22px;
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            box-sizing: border-box; text-align: center;
         }
-        /* প্যানেলের উপরের বার/বর্ডার বন্ধ করা হয়েছে */
-        .srv-bar {
-            display: none !important;
+        .game-result-overlay.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        .game-result-overlay.win-banner {
+            background: radial-gradient(circle at 50% 20%, rgba(0, 255, 136, 0.32), rgba(2, 34, 22, 0.95) 75%);
+            border: 2.5px solid #00ff88;
+            box-shadow: 0 0 42px rgba(0, 255, 136, 0.7), inset 0 0 22px rgba(0, 255, 136, 0.22);
         }
-        .srv-chip { display: inline-flex; align-items: center; gap: 6px; color: #b6ffd6; font-weight: 700; }
-        .srv-chip.offline { color: #ffd0d5; }
-        .srv-dot {
-            width: 7px; height: 7px; border-radius: 50%; background: #2aff8f;
-            box-shadow: 0 0 8px #2aff8f; animation: blink 1s infinite;
+        .game-result-overlay.loss-banner {
+            background: radial-gradient(circle at 50% 20%, rgba(255, 46, 85, 0.32), rgba(45, 5, 14, 0.95) 75%);
+            border: 2.5px solid #ff2e55;
+            box-shadow: 0 0 42px rgba(255, 46, 85, 0.7), inset 0 0 22px rgba(255, 46, 85, 0.22);
         }
-        .srv-chip.offline .srv-dot { background: #ff2b4a; box-shadow: 0 0 8px #ff2b4a; }
-        .dk-nav { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
-        .dk-nav-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #fff; cursor: pointer; }
-        .dk-brand {
+        .overlay-badge-top {
+            font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 800;
+            letter-spacing: 2px; text-transform: uppercase; padding: 3px 11px; border-radius: 99px;
+        }
+        .win-banner .overlay-badge-top { color: #022c1c; background: #00ff88; }
+        .loss-banner .overlay-badge-top { color: #fff; background: #ff2e55; }
+        .overlay-status {
+            font-family: 'Outfit', sans-serif; font-size: 46px; font-weight: 900;
+            letter-spacing: 3px; text-transform: uppercase; line-height: 1;
+        }
+        .win-banner .overlay-status {
+            background: linear-gradient(180deg, #fff 10%, #6effb8 60%, #00e676 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(0, 255, 136, 0.85));
+        }
+        .loss-banner .overlay-status {
+            background: linear-gradient(180deg, #fff 10%, #ff758f 60%, #ff2e55 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(255, 46, 85, 0.85));
+        }
+        .overlay-meta {
+            font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 800;
+            color: #f8fafc; background: rgba(0, 0, 0, 0.58); padding: 4px 14px;
+            border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* --- Compact Cyber Signal Panel --- */
+        .box {
+            width: 192px; position: fixed; top: 62px; right: 8px; z-index: 9999;
+            cursor: grab; box-sizing: border-box; touch-action: none;
+            padding: 7px 8px 7px; color: #fff;
+            display: flex; flex-direction: column; gap: 5px;
+            filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 14px rgba(0, 245, 200, 0.3));
+        }
+        .hud-border {
+            position: absolute; inset: 0; z-index: -2;
+            background: linear-gradient(135deg, #00f5ff 0%, #00ff88 50%, #ffaa00 100%);
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        }
+        .hud-bg {
+            position: absolute; inset: 1.6px; z-index: -1;
+            background-color: #030b0f;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(0, 245, 255, 0.16), transparent 60%),
+                radial-gradient(circle at 85% 95%, rgba(0, 255, 136, 0.14), transparent 55%),
+                linear-gradient(rgba(0, 245, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 12px 12px, 12px 12px;
+            clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+        }
+        .box:active { cursor: grabbing; }
+
+        /* Top Always-Running LIVE Ticker Strip */
+        .live-top-strip {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(90deg, rgba(255, 30, 75, 0.22), rgba(0, 255, 136, 0.16));
+            border: 1px solid rgba(0, 255, 136, 0.35);
+            border-radius: 5px; padding: 2.5px 6px;
+        }
+        .live-pill {
             display: flex; align-items: center; gap: 4px;
-            font-family: var(--font-logo); font-size: 20px; font-weight: 900;
-            font-style: italic; letter-spacing: 1px; color: #fff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            font-family: 'Outfit', sans-serif; font-size: 8.5px; font-weight: 900;
+            color: #fff; letter-spacing: 0.9px;
         }
-        .dk-logo-badge {
-            display: inline-flex; align-items: center; justify-content: center;
-            border: 2px solid #fff; border-radius: 999px; padding: 1px 8px;
-            font-size: 15px; line-height: 1.1; transform: skewX(-10deg);
-            box-shadow: 0 2px 0 rgba(255,255,255,0.45);
+        .live-red-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #ff2e55; box-shadow: 0 0 8px #ff2e55;
+            animation: pulseDot 0.9s infinite;
         }
-        .dk-nav-right { display: flex; align-items: center; gap: 11px; font-size: 16px; color: #fff; }
-        .dk-circle-ic {
-            width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #fff;
-            display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+        .srv-badge {
+            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
+            color: #6effb8; letter-spacing: 0.4px;
         }
 
-        .fp-body { flex: 1; overflow-y: auto; overflow-x: hidden; background: var(--bg-light); padding-bottom: 16px; }
-        .fp-body::-webkit-scrollbar { width: 4px; }
-        .fp-body::-webkit-scrollbar-thumb { background: rgba(233,192,35,0.55); border-radius: 4px; }
-
-        /* 🪙 TOP GOLDEN CURVE + WALLET BALANCE CARD (PHOTO STYLE) */
-        .top-gold-curve {
-            background: linear-gradient(180deg, #e9bf23 0%, #e7ba1d 100%);
-            padding: 4px 12px 32px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;
+        /* Header */
+        .hud-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 4px; padding-bottom: 4px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.25);
         }
-        .dk-wallet-card {
-            background: #fff; border-radius: 16px; padding: 16px 16px 15px;
-            box-shadow: 0 6px 18px rgba(155, 118, 0, 0.14);
+        .header-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+        .sparkle-badge {
+            width: 18px; height: 18px; border-radius: 5px;
+            border: 1px solid #00f5ff;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(0, 255, 136, 0.18));
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .wallet-amount-row {
-            display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px;
+        .hud-title {
+            font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 900;
+            letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            background: linear-gradient(90deg, #fff, #6bffec);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
-        .wallet-amount {
-            font-size: 22px; font-weight: 800; color: #1f2533; letter-spacing: 0.2px;
-            cursor: pointer;
-        }
-        .wallet-refresh-btn {
-            background: none; border: none; color: #9ea5b5; font-size: 16px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; transition: transform 0.35s ease;
-        }
-        .wallet-refresh-btn.spin { transform: rotate(360deg); color: var(--dk-gold-dark); }
-        .wallet-label-row {
-            display: flex; align-items: center; justify-content: center; gap: 7px;
-            font-size: 13px; font-weight: 500; color: #363d4d; margin-bottom: 16px;
-        }
-        .wallet-icon-gold {
-            color: #f3c42c; font-size: 16px;
-            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.08));
-        }
-        .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 6px; }
-        .w-pill {
-            padding: 9px 10px; border-radius: 999px; font-size: 14px; font-weight: 700;
-            color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px;
-            border: none; cursor: pointer; transition: opacity 0.2s;
-        }
-        .w-pill:active { opacity: 0.85; }
-        .w-pill.red { background: #fa5c5c; }
-        .w-pill.green { background: #16b35e; }
-
-        /* 📢 NOTICE BAR */
-        .notice-bar {
-            margin: -18px 12px 10px; background: #fff; border-radius: 999px;
-            padding: 7px 9px 7px 14px; display: flex; align-items: center; gap: 8px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.05);
-        }
-        .notice-icon { color: #e8bc1f; font-size: 15px; flex-shrink: 0; }
-        .notice-txt { flex: 1; font-size: 11px; font-weight: 600; color: #3a4254; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .notice-detail {
-            font-size: 12px; font-weight: 700; color: #fff; border: none;
-            background: linear-gradient(180deg, #ecc531, #e0b317);
-            padding: 5px 18px; border-radius: 999px; flex-shrink: 0; cursor: pointer;
+        .wingo-tag {
+            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
+            color: #021410; background: linear-gradient(90deg, #00ff88, #00f5ff);
+            padding: 2px 5px; border-radius: 4px; letter-spacing: 0.4px; flex-shrink: 0;
         }
 
-        /* ⏱️ 4 MODE SELECTOR BAR */
-        .mode-bar {
-            margin: 0 12px 10px; background: #fff; border-radius: 14px;
-            display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        /* Login */
+        .login-part { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 4px 1px; box-sizing: border-box; }
+        .login-part input {
+            width: 100%; padding: 7px; background: rgba(0, 245, 255, 0.07);
+            border: 1px solid rgba(0, 245, 255, 0.45); border-radius: 6px;
+            color: #00ffaa; font-size: 11px; font-weight: 800; text-align: center;
+            outline: none; box-sizing: border-box; font-family: 'Inter', sans-serif; letter-spacing: 1px;
         }
-        .mode-item {
-            padding: 10px 4px; display: flex; flex-direction: column; align-items: center;
-            justify-content: center; gap: 6px; text-align: center; color: #8f96a8; font-size: 12px; font-weight: 600; line-height: 1.2;
-        }
-        .mode-item.active {
-            background: linear-gradient(180deg, #f2cf43 0%, #e1b213 100%);
-            color: #fff; border-radius: 12px; font-weight: 700;
-        }
-        .mode-clock {
-            width: 34px; height: 34px; border-radius: 50%; background: #d6dae3;
-            display: flex; align-items: center; justify-content: center; font-size: 17px; color: #757d8f;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
-        }
-        .mode-item.active .mode-clock {
-            background: radial-gradient(circle at 35% 35%, #fff7be, #e5b817);
-            color: #6b5300; box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+        .login-part input::placeholder { color: rgba(150, 255, 230, 0.5); font-size: 9.5px; }
+        .login-btn {
+            width: 100%; padding: 7px; background: linear-gradient(90deg, #00e676, #00e5ff);
+            color: #021410; border: none; font-family: 'Outfit', sans-serif;
+            clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+            font-weight: 900; cursor: pointer; font-size: 10.5px; letter-spacing: 0.9px; text-transform: uppercase;
         }
 
-        /* 🎫 GOLDEN WINGO 30SEC TICKET CARD */
-        .ticket-card {
-            position: relative; margin: 0 12px 10px;
-            background: linear-gradient(95deg, #ecc532 0%, #e4b518 100%);
-            border-radius: 14px; padding: 13px 13px; color: #fff;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-            box-shadow: 0 6px 18px rgba(226,181,24,0.32); overflow: hidden;
-        }
-        .ticket-card::before, .ticket-card::after {
-            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
-            width: 14px; height: 14px; border-radius: 50%; background: var(--bg-light); z-index: 2;
-        }
-        .ticket-card::before { top: -7px; }
-        .ticket-card::after { bottom: -7px; }
-        .ticket-divider {
-            position: absolute; left: 50%; top: 10px; bottom: 10px;
-            border-left: 1.5px dashed rgba(255,255,255,0.65); transform: translateX(-50%);
-        }
-        .ticket-left { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-right: 4px; }
-        .how-pill {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            border: 1px solid rgba(255,255,255,0.88); border-radius: 999px;
-            padding: 4px 12px; font-size: 11px; font-weight: 600; width: 100%; max-width: 148px;
-            background: rgba(255,255,255,0.1);
-        }
-        .ticket-mkt-name { font-size: 12px; font-weight: 700; }
-        .last5-row { display: flex; align-items: center; gap: 5px; }
-        .ticket-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 7px; padding-left: 4px; }
-        .time-rem-lab { font-size: 12px; font-weight: 700; }
-        .timer-digits { display: flex; align-items: center; gap: 4px; }
-        .timer-digits.urgent .t-box { background: #ffe5e5; color: #d40026; animation: urgentPop 0.6s infinite; }
-        @keyframes urgentPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-        .t-box {
-            width: 22px; height: 29px; background: #fff; color: #1f2533; border-radius: 4px;
-            display: flex; align-items: center; justify-content: center;
-            font-family: var(--font-mono); font-size: 17px; font-weight: 900;
-        }
-        .t-colon { font-family: var(--font-mono); font-size: 17px; font-weight: 900; color: #fff; background: #fff; color: #1f2533; border-radius: 4px; width: 13px; height: 29px; display: flex; align-items: center; justify-content: center; }
-        .ticket-period { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #fff; letter-spacing: 0.3px; }
+        /* App Area */
+        .app-part { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 
-        /* 🎱 LINKED BALL IMAGES + FALLBACK */
-        .link-ball {
-            position: relative; border-radius: 50%; display: inline-flex;
-            align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+        .market-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.1), rgba(0, 255, 136, 0.06));
+            border: 1px solid rgba(0, 245, 255, 0.34); border-radius: 6px;
+            padding: 4px 6px; font-family: 'Outfit', 'Inter', sans-serif;
         }
-        .link-ball img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-        .link-ball-fb {
-            width: 100%; height: 100%; border-radius: 50%; display: none;
-            align-items: center; justify-content: center; padding: 3px;
+        .mkt-id-wrap { display: flex; align-items: baseline; gap: 3px; font-size: 8px; font-weight: 800; color: #94a3b8; }
+        .id-short {
+            font-family: 'Outfit', sans-serif; color: #fff; font-weight: 900;
+            font-size: 13.5px; letter-spacing: 0.5px;
+            text-shadow: 0 0 8px rgba(0, 245, 255, 0.65);
         }
-        .link-ball-fb-in {
-            width: 100%; height: 100%; border-radius: 50%; background: #fff;
-            display: flex; align-items: center; justify-content: center; font-weight: 900;
+        .time-rem-wrap { display: flex; align-items: center; gap: 3px; font-size: 8px; font-weight: 800; color: #cbd5e1; }
+        .timer-badge {
+            font-family: 'Outfit', sans-serif;
+            background: rgba(255, 234, 0, 0.16); border: 1px solid rgba(255, 234, 0, 0.65);
+            color: #ffea00; padding: 1px 5px; border-radius: 4px;
+            font-size: 11.5px; font-weight: 900; min-width: 24px; text-align: center;
         }
-        .link-ball-fb.b-0 { background: linear-gradient(135deg, #f95959 50%, #b659fe 50%); color: #d9489c; }
-        .link-ball-fb.b-5 { background: linear-gradient(135deg, #17b15e 50%, #b659fe 50%); color: #17b15e; }
-        .link-ball-fb.b-g { background: linear-gradient(145deg, #2be07a, #12994f); color: #17b15e; }
-        .link-ball-fb.b-r { background: linear-gradient(145deg, #ff7878, #e83b3b); color: #f95959; }
+        .timer-badge.urgent {
+            background: rgba(255, 46, 85, 0.25); border-color: #ff2e55;
+            color: #ff6b81; animation: blink 0.55s infinite;
+        }
 
-        .link-ball.mini { width: 25px; height: 25px; }
-        .link-ball.mini .link-ball-fb-in { font-size: 11px; }
-        .link-ball.med { width: 32px; height: 32px; }
-        .link-ball.med .link-ball-fb-in { font-size: 14px; }
-        .link-ball.board { width: 50px; height: 50px; transition: transform 0.25s, box-shadow 0.25s, opacity 0.25s; }
-        .link-ball.board .link-ball-fb-in { font-size: 21px; }
+        .hud-middle { display: flex; align-items: stretch; gap: 5px; width: 100%; }
 
-        /* 🎯 MAIN SIGNAL BOARD */
-        .board-card {
-            margin: 0 12px 10px; background: #fff; border-radius: 16px;
-            padding: 12px 11px 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+        /* L-I-V-E Rail */
+        .live-rail {
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: 4px 0; position: relative; width: 13px; flex-shrink: 0;
         }
-        .board-loading {
-            display: none; align-items: center; justify-content: center; gap: 10px;
-            padding: 8px 12px; margin-bottom: 10px; border-radius: 10px;
-            background: #fffbeb; border: 1px solid #f7df83; color: #b58900; font-size: 12px; font-weight: 800;
+        .live-rail::before {
+            content: ""; position: absolute; top: 8px; bottom: 8px; left: 50%;
+            transform: translateX(-50%); width: 1.5px;
+            background: linear-gradient(180deg, #00e676, #00e5ff); opacity: 0.65;
         }
-        .board-loading.show { display: flex; }
-        .mini-spin {
-            width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #fae8a5;
-            border-top-color: #d9a70a; animation: spin 0.55s linear infinite;
+        .live-node {
+            width: 13px; height: 13px; border-radius: 50%; background: #00e676; color: #021a12;
+            font-family: 'Inter', sans-serif; font-size: 7px; font-weight: 900;
+            display: flex; align-items: center; justify-content: center; z-index: 1;
+            box-shadow: 0 0 5px rgba(0, 230, 118, 0.75);
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .live-node.active-e {
+            background: #18ffff; color: #021a1a;
+            box-shadow: 0 0 9px rgba(24, 255, 255, 0.95);
+            animation: pulseNode 1.4s infinite;
+        }
+        @keyframes pulseNode { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
 
-        /* Green লেখার উপরের সিগন্যাল বারটি বন্ধ করা হয়েছে */
-        .one-step-bar {
-            display: none !important;
+        /* --- Borderless Signal Screen with Crisp Green English Letters + Numbers Rain --- */
+        .signal-screen {
+            flex: 1; min-width: 0; position: relative;
+            background: #01090b;
+            border: none;
+            border-radius: 9px; padding: 6px 6px 7px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 106px; box-sizing: border-box;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.95);
+            overflow: hidden;
         }
-        .step-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-        .step-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #1f2638; }
-        .step-badge i { color: var(--hg-green); }
-        .step-acc { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: #12994f; }
-        .sig-call-chip {
-            font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 4px 10px;
-            border-radius: 999px; background: #e6f9ef; color: #118c4a; border: 1px solid #b3ebd0;
-            white-space: nowrap;
+        .signal-matrix-canvas {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; opacity: 0.92;
         }
-        .sig-call-chip.is-small { background: #eaf3ff; color: #246fd1; border-color: #b8d5fa; }
+        .signal-screen.glow-green { box-shadow: inset 0 0 22px rgba(0, 255, 136, 0.22); }
+        .signal-screen.glow-red { box-shadow: inset 0 0 22px rgba(255, 46, 85, 0.22); }
 
-        .color-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
-        .c-bar {
-            padding: 10px 4px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 700;
-            text-align: center; position: relative; opacity: 0.88; transition: transform 0.25s, opacity 0.25s;
+        .signal-sublabel {
+            position: relative; z-index: 2;
+            font-family: 'Inter', sans-serif; font-size: 7px; font-weight: 900;
+            letter-spacing: 1.3px; color: #c8fff0;
+            text-shadow: 0 1px 4px #000, 0 0 8px #000;
+            text-transform: uppercase; margin-bottom: 4px;
         }
-        .c-bar.green { background: var(--hg-green); border-top-right-radius: 14px; border-bottom-left-radius: 14px; }
-        .c-bar.violet { background: var(--hg-violet); }
-        .c-bar.red { background: var(--hg-red); border-top-left-radius: 14px; border-bottom-right-radius: 14px; }
-        .c-bar.sig-hit { opacity: 1; transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 2.5px #1e2638; }
-        .c-bar.sig-hit::after {
-            content: '✓'; position: absolute; top: -6px; right: -5px; width: 17px; height: 17px;
-            border-radius: 50%; background: #1e2638; color: #00ff9d; font-size: 10px; font-weight: 900;
+
+        #predictionOutput {
+            position: relative; z-index: 2; flex: 1; width: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        }
+
+        /* Borderless Side-by-Side Signal Row: BIG/SMALL + Ring Ball */
+        .output-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 6px; width: 100%; padding: 2px 3px; box-sizing: border-box;
+            background: transparent; border: none;
+            animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+
+        .signal-left-col {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.95));
+        }
+        .size-txt {
+            font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900;
+            text-transform: uppercase; line-height: 0.95; letter-spacing: 0.3px;
+            -webkit-text-stroke: 0.8px rgba(255, 255, 255, 0.4);
+        }
+        .res-small {
+            background: linear-gradient(180deg, #fff 10%, #7affc2 55%, #00e5ff 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .res-big {
+            font-size: 27px;
+            background: linear-gradient(180deg, #fff 10%, #ffe066 55%, #ff8c00 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .color-pill {
+            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
+            letter-spacing: 0.6px; padding: 2px 7px; border-radius: 99px;
+            text-transform: uppercase; display: inline-flex; align-items: center; gap: 3.5px;
+            border: none;
+        }
+        .color-pill.cp-green { background: rgba(2, 24, 14, 0.85); color: #4ade80; }
+        .color-pill.cp-red { background: rgba(34, 4, 12, 0.85); color: #ff6b81; }
+        .cp-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+        /* Spinning Ring Ball */
+        .ball-ring-outer {
+            position: relative; width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.95));
+        }
+        .ball-ring-spin {
+            position: absolute; inset: 0; border-radius: 50%;
+            border: 1.8px dashed rgba(0, 245, 255, 0.95);
+            animation: spinSlow 5s linear infinite;
+        }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ball-ring-wrap {
+            width: 32px; height: 32px; border-radius: 50%; padding: 1.5px;
+            background: linear-gradient(135deg, #00ff88, #00e5ff);
             display: flex; align-items: center; justify-content: center;
         }
+        .signal-ball-img { width: 29px; height: 29px; object-fit: contain; border-radius: 50%; background: #02120e; }
 
-        .ball-grid-box {
-            background: #f5f6fa; border-radius: 12px; padding: 14px 8px;
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 4px;
-            justify-items: center; margin-bottom: 12px;
+        /* Borderless Signal Percentage Below Signal */
+        .signal-percent-wrap {
+            width: 100%; background: rgba(2, 12, 14, 0.72);
+            border: none; border-radius: 6px; padding: 3px 6px; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 2.5px;
         }
-        .ball-cell { position: relative; display: flex; align-items: center; justify-content: center; }
-        .ball-cell .link-ball.board { opacity: 0.72; }
-        .ball-cell.sig-ball .link-ball.board {
-            opacity: 1; transform: scale(1.16);
-            box-shadow: 0 0 0 3px #17b15e, 0 6px 16px rgba(23,177,94,0.45);
-            animation: pulseRing 1.1s infinite;
+        .percent-top-row {
+            display: flex; align-items: center; justify-content: space-between;
+            font-family: 'Outfit', 'Inter', sans-serif; font-size: 8px; font-weight: 900;
+            text-shadow: 0 1px 4px #000;
         }
-        @keyframes pulseRing {
-            0%, 100% { box-shadow: 0 0 0 3px #17b15e, 0 6px 14px rgba(23,177,94,0.4); }
-            50% { box-shadow: 0 0 0 5px #00d977, 0 8px 20px rgba(23,177,94,0.65); }
-        }
-        .ball-sig-tag {
-            display: none; position: absolute; bottom: -6px; background: #1e2638; color: #00ff9d;
-            font-size: 8px; font-weight: 900; padding: 1px 6px; border-radius: 999px; z-index: 3;
-        }
-        .ball-cell.sig-ball .ball-sig-tag { display: block; }
+        .percent-label { color: #bbf7d0; letter-spacing: 0.4px; }
+        .percent-val { color: #00ff88; font-size: 10px; font-weight: 900; }
+        .percent-track { width: 100%; height: 3.5px; background: rgba(0, 255, 136, 0.2); border-radius: 99px; overflow: hidden; }
+        .percent-fill { height: 100%; background: linear-gradient(90deg, #00ff88, #00e5ff); border-radius: 99px; }
 
-        .mult-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 12px; overflow-x: auto; }
-        .m-chip {
-            flex-shrink: 0; padding: 7px 9px; border-radius: 7px; background: #f4f6fb;
-            color: #4f586c; font-size: 12px; font-weight: 600; border: 1px solid #eceff5;
+        /* Borderless Standby */
+        .standby-box {
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            background: rgba(1, 9, 11, 0.55); padding: 7px 10px; border-radius: 8px;
         }
-        .m-chip.rand { border: 1px solid #ff8c8c; color: #f95959; background: #fff; padding: 7px 11px; }
-        .m-chip.active { background: var(--hg-green); color: #fff; border-color: var(--hg-green); font-weight: 700; }
-
-        .big-small-pill {
-            display: grid; grid-template-columns: 1fr 1fr; border-radius: 999px;
-            overflow: hidden; height: 42px; box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        .radar-dot {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 1.8px solid #00f5ff; box-shadow: 0 0 10px #00f5ff;
+            position: relative; animation: pulseNode 1.4s infinite;
         }
-        .bs-half {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            color: #fff; font-size: 16px; font-weight: 600; opacity: 0.72; transition: opacity 0.25s;
-        }
-        .bs-half.big { background: var(--hg-orange); }
-        .bs-half.small { background: var(--hg-blue); }
-        .bs-half.sig-active { opacity: 1; font-size: 17px; font-weight: 800; box-shadow: inset 0 0 0 2.5px #1e2638; }
-        .bs-badge {
-            display: none; font-size: 9px; font-weight: 900; background: #1e2638;
-            color: #00ff9d; padding: 2px 6px; border-radius: 999px;
-        }
-        .bs-half.sig-active .bs-badge { display: inline-block; }
-
-        /* 📜 TABS & GOLDEN TABLE */
-        .tabs-row { margin: 0 12px 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .tab-btn {
-            padding: 10px 6px; border-radius: 10px; background: #fff; color: #5b6478;
-            font-size: 12px; font-weight: 700; text-align: center; cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: none;
-        }
-        .tab-btn.active {
-            background: linear-gradient(90deg, #ecc532, #dfa90d); color: #fff;
-            font-weight: 800; box-shadow: 0 4px 12px rgba(226,181,24,0.32);
-        }
-        .table-card { margin: 0 12px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
-        .tbl-head {
-            background: linear-gradient(90deg, #ecc532, #e2b316); color: #fff; display: grid;
-            grid-template-columns: 1.45fr 0.75fr 0.9fr 0.85fr;
-            padding: 11px 10px; font-size: 12px; font-weight: 800; text-align: center;
-        }
-        .tbl-head div:first-child { text-align: left; }
-        .tbl-body { display: flex; flex-direction: column; }
-        .tbl-row {
-            display: grid; grid-template-columns: 1.45fr 0.75fr 0.9fr 0.85fr;
-            align-items: center; padding: 9px 10px; border-bottom: 1px solid #f0f2f8; font-size: 12px; text-align: center;
-        }
-        .tbl-row:last-child { border-bottom: none; }
-        .row-per { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #2c3547; text-align: left; overflow: hidden; text-overflow: ellipsis; }
-        .row-num-big { font-size: 19px; font-weight: 900; }
-        .row-num-big.g { color: var(--hg-green); }
-        .row-num-big.r { color: var(--hg-red); }
-        .row-num-big.v { color: var(--hg-violet); }
-        .row-size { font-weight: 800; font-size: 12px; }
-        .row-size.big { color: var(--hg-orange); }
-        .row-size.small { color: var(--hg-blue); }
-        .color-dots { display: flex; align-items: center; justify-content: center; gap: 5px; }
-        .c-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-        .c-dot.g { background: var(--hg-green); }
-        .c-dot.r { background: var(--hg-red); }
-        .c-dot.v { background: var(--hg-violet); }
-        .st-pill { font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px; display: inline-block; }
-        .st-pill.win { background: #e5f9ee; color: #12994f; }
-        .st-pill.loss { background: #ffecee; color: #e83b4a; }
-        .st-pill.live { background: #fff4df; color: #d68500; }
-        .empty-log { padding: 20px 12px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-
-        .stats-panel { padding: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .st-card { background: #f7f9fd; border: 1px solid #eaedf7; border-radius: 12px; padding: 12px; text-align: center; }
-        .st-lab { font-size: 10px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
-        .st-val { font-family: var(--font-logo); font-size: 20px; font-weight: 900; }
-        .st-val.green { color: var(--hg-green); }
-        .st-val.red { color: var(--hg-red); }
-        .st-val.orange { color: var(--hg-orange); }
-        .st-val.blue { color: var(--hg-blue); }
-
-        /* 🚫 OFFLINE BLOCKER */
-        .offline-guard {
-            position: fixed; top: 50px; bottom: 0; left: 0; right: 0; max-width: 460px; margin: 0 auto;
-            z-index: 50; display: none; align-items: center; justify-content: center; padding: 20px;
-            background: rgba(15,12,4,0.92); backdrop-filter: blur(14px);
-        }
-        .offline-guard.show { display: flex; }
-        .offline-card {
-            width: 100%; max-width: 340px; padding: 26px 20px; border-radius: 20px;
-            background: #1d1706; border: 1.5px solid rgba(233,192,35,0.65); text-align: center;
-            display: flex; flex-direction: column; align-items: center; gap: 11px; color: #fff;
-        }
-        .offline-icon {
-            width: 58px; height: 58px; border-radius: 50%; background: rgba(233,192,35,0.16);
-            border: 1.5px solid #e9c023; display: flex; align-items: center; justify-content: center;
-            font-size: 24px; color: #ffd645; animation: blink 1.1s infinite;
-        }
-        .offline-title { font-family: var(--font-logo); font-size: 14px; font-weight: 900; color: #ffd645; }
-        .offline-desc { font-size: 12.5px; color: #e4d8b4; line-height: 1.45; }
-        .retry-btn {
-            padding: 10px 20px; border: none; border-radius: 10px;
-            background: linear-gradient(135deg, #f3cd39, #d4a10a); color: #1b1402;
-            font-family: var(--font-logo); font-size: 11px; font-weight: 900; cursor: pointer;
+        .radar-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #00ff88; }
+        .standby-txt {
+            font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 900;
+            color: #d1ffef; letter-spacing: 0.7px; text-shadow: 0 1px 4px #000;
         }
 
-        /* 🏆 WIN / LOSS OVERLAY */
-        .result-overlay {
-            position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-            background: rgba(10,14,20,0.72); backdrop-filter: blur(6px);
-            opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+        /* --- UPGRADED LUXURY TRIPLE-ARC QUANTUM LOADER (Borderless) --- */
+        .cyber-loader-wrap {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 6px; width: 96%; background: rgba(1, 10, 12, 0.62);
+            padding: 7px 5px; border-radius: 8px; border: none;
         }
-        .result-overlay.show { opacity: 1; }
-        .result-big { font-family: var(--font-logo); font-weight: 900; font-size: 56px; letter-spacing: 5px; }
-        .result-big.win { color: #2aff8f; text-shadow: 0 0 34px rgba(42,255,143,0.85); }
-        .result-big.loss { color: #ff5b6e; text-shadow: 0 0 34px rgba(255,91,110,0.85); }
+        .quantum-orbit {
+            position: relative; width: 38px; height: 38px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .q-arc {
+            position: absolute; border-radius: 50%; border: 2px solid transparent;
+        }
+        .q-arc-1 {
+            inset: 0; border-top-color: #00f5ff; border-right-color: #00ff88;
+            animation: spinSlow 0.9s linear infinite;
+            filter: drop-shadow(0 0 5px #00f5ff);
+        }
+        .q-arc-2 {
+            inset: 5px; border-bottom-color: #ffaa00; border-left-color: #00f5ff;
+            animation: spinReverse 0.7s linear infinite;
+        }
+        .q-arc-3 {
+            inset: 10px; border-top-color: #00ff88;
+            animation: spinSlow 0.55s linear infinite;
+        }
+        @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        .loader-sec-num {
+            font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900;
+            color: #fff; text-shadow: 0 0 8px #00f5ff; z-index: 2;
+        }
+        .loader-text {
+            font-family: 'Outfit', sans-serif; font-size: 8.5px; font-weight: 900;
+            color: #e6fff8; letter-spacing: 0.8px; text-transform: uppercase;
+            text-shadow: 0 1px 4px #000;
+        }
+        .loader-scan-track {
+            width: 88%; height: 4px; background: rgba(0, 245, 255, 0.18);
+            border-radius: 99px; overflow: hidden; position: relative;
+        }
+        .loader-scan-bar {
+            position: absolute; top: 0; left: -45%; width: 45%; height: 100%;
+            background: linear-gradient(90deg, transparent, #00ff88, #00f5ff, transparent);
+            animation: scanSweep 0.85s ease-in-out infinite;
+        }
+        .loader-fill-5s {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #00ff88, #00f5ff, #ffaa00);
+            border-radius: 99px;
+            box-shadow: 0 0 8px #00ff88;
+            animation: fill5s 5s linear forwards;
+        }
+        @keyframes fill5s { 0% { width: 0%; } 100% { width: 100%; } }
+        @keyframes scanSweep { 0% { left: -45%; } 100% { left: 105%; } }
+        @keyframes blink { 50% { opacity: 0.3; } }
 
-        #toastBox { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 99999; }
-        .toast {
-            padding: 8px 16px; border-radius: 999px; font-size: 11px; font-weight: 800;
-            background: #1e2638; color: #ffd645; border: 1px solid #ffd645;
+        /* NEXT HACK Button */
+        .next-hack-btn {
+            position: relative; overflow: hidden; width: 100%; height: 29px;
+            background: linear-gradient(90deg, #00e676 0%, #00e5ff 100%);
+            border: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+            color: #021a14; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900;
+            letter-spacing: 0.9px; text-transform: uppercase; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.38);
         }
+        .next-hack-btn::after {
+            content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            transform: skewX(-25deg); animation: btnShine 3.2s infinite;
+        }
+        @keyframes btnShine { 0%, 60% { left: -80%; } 100% { left: 140%; } }
+        .next-hack-btn:active { transform: scale(0.96); }
+
+        .timer-bar-bg { width: 100%; height: 2.5px; background: rgba(0, 255, 136, 0.14); border-radius: 99px; overflow: hidden; }
+        .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00ff88, #00e5ff); transition: width 0.4s linear; }
+
+        /* Footer */
+        .hud-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-top: 4px; border-top: 1px solid rgba(0, 245, 255, 0.25);
+            font-family: 'Inter', sans-serif; font-size: 7.2px; font-weight: 800;
+        }
+        .core-status { display: flex; align-items: center; gap: 4px; color: #c8fff0; }
+        .vpn-dot {
+            width: 5.5px; height: 5.5px; background: #00ff88; border-radius: 50%;
+            box-shadow: 0 0 8px #00ff88; animation: pulseDot 1.4s infinite;
+        }
+        @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
+        .footer-metrics { display: flex; align-items: center; gap: 4px; color: #18ffff; }
+        .mkt-pill { color: #6effb8; opacity: 0.95; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-<!-- 🔐 PASSWORD PANEL -->
-<div class="pass-overlay show" id="passOverlay">
-    <div class="auth-shell">
-        <div class="auth-card">
-            <div class="auth-badge"><span class="pulse-dot"></span> SINGAPORE SERVER · 30S</div>
-            <div class="auth-shield"><i class="fas fa-shield-halved"></i></div>
-            <div class="auth-title">DK WIN</div>
-            <div class="auth-sub">WINGO 30SEC LIVE SIGNAL</div>
-            <div class="input-group">
-                <i class="fas fa-key input-icon"></i>
-                <input type="password" class="lgn-input" id="passIn" placeholder="ENTER ACCESS CODE" autocomplete="off">
-                <button class="pass-toggle" id="passToggle" type="button" aria-label="Show Password"><i class="fas fa-eye"></i></button>
-            </div>
-            <button class="lgn-btn" id="lgnBtn"><span>UNLOCK PANEL</span><i class="fas fa-arrow-right"></i></button>
-            <div class="lgn-err" id="lgnErr"></div>
-        </div>
-    </div>
-</div>
+    <div class="effects-layer" id="effectsLayer"></div>
 
-<!-- 📱 DK WIN 30SEC PANEL -->
-<div class="fp" id="fp">
-    <div class="dk-top-header">
-        <div class="srv-bar">
-            <div class="srv-chip offline" id="srvChip"><span class="srv-dot"></span><span id="srvTxt">CONNECTING SINGAPORE SERVER...</span></div>
-            <div id="pingTxt">30S · --ms</div>
-        </div>
-        <div class="dk-nav">
-            <div class="dk-nav-btn"><i class="fas fa-chevron-left"></i></div>
-            <div class="dk-brand">
-                <span class="dk-logo-badge">DK</span>
-                <span>WIN</span>
-            </div>
-            <div class="dk-nav-right">
-                <i class="fas fa-headset"></i>
-                <span class="dk-circle-ic"><i class="fas fa-music"></i></span>
-            </div>
-        </div>
+    <!-- Top-Center WIN / LOSS Popup Over Game -->
+    <div id="gameResultOverlay" class="game-result-overlay">
+        <span class="overlay-badge-top" id="overlayBadgeTop">30S RESULT</span>
+        <span class="overlay-status" id="overlayStatusTxt">WIN</span>
+        <span class="overlay-meta" id="overlayMetaTxt">#00000 • BIG • 7</span>
     </div>
 
-    <div class="offline-guard show" id="offlineGuard">
-        <div class="offline-card">
-            <div class="offline-icon"><i class="fas fa-wifi"></i></div>
-            <div class="offline-title" id="offlineTitle">CONNECTING SINGAPORE SERVER...</div>
-            <div class="offline-desc" id="offlineDesc">ইন্টারনেট ডাটা ও সিঙ্গাপুর WinGo 30sec সার্ভার কানেক্ট হচ্ছে। কানেকশন ছাড়া লাইভ সিগন্যাল শো করবে না।</div>
-            <button class="retry-btn" id="retryBtn" type="button"><i class="fas fa-rotate-right"></i> RETRY CONNECTION</button>
-        </div>
+    <!-- Game Background -->
+    <div class="iframe-container">
+        <iframe src="https://hgnice.cc/#/register?invitationCode=511711502736"></iframe>
     </div>
 
-    <div class="fp-body">
-        <!-- 🪙 TOP WALLET BALANCE CARD (PHOTO STYLE) -->
-        <div class="top-gold-curve">
-            <div class="dk-wallet-card">
-                <div class="wallet-amount-row">
-                    <span class="wallet-amount" id="walletAmt" title="Tap to edit balance">৳22.83</span>
-                    <button class="wallet-refresh-btn" id="walletRefreshBtn" type="button" aria-label="Refresh Balance">
-                        <i class="fas fa-arrows-rotate"></i>
-                    </button>
+    <!-- Draggable Cyber Signal Panel -->
+    <div class="box" id="dragBox">
+        <div class="hud-border"></div>
+        <div class="hud-bg"></div>
+
+        <!-- Always Running LIVE Strip on Top -->
+        <div class="live-top-strip">
+            <div class="live-pill">
+                <span class="live-red-dot"></span>
+                <span>LIVE</span>
+            </div>
+            <span class="srv-badge" id="serverRouteTxt">RTDB + IND SYNC</span>
+        </div>
+
+        <div class="hud-header">
+            <div class="header-left">
+                <div class="sparkle-badge">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="#00f5ff">
+                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                    </svg>
                 </div>
-                <div class="wallet-label-row">
-                    <i class="fas fa-wallet wallet-icon-gold"></i>
-                    <span>Wallet balance</span>
-                </div>
-                <div class="wallet-actions">
-                    <button class="w-pill red" id="btnWithdraw" type="button">Withdraw</button>
-                    <button class="w-pill green" id="btnDeposit" type="button">Deposit</button>
+                <span class="hud-title">HGZY IGNITE</span>
+            </div>
+            <span class="wingo-tag">30S MARKET</span>
+        </div>
+
+        <div id="loginPart" class="login-part">
+            <input type="password" id="passInput" placeholder="VIP PASSWORD" onkeydown="if(event.key==='Enter') checkPass()">
+            <button class="login-btn" onclick="checkPass()">LOGIN SYSTEM</button>
+        </div>
+
+        <div id="appPart" class="app-part hidden">
+            <div class="market-bar">
+                <div class="mkt-id-wrap" id="periodID">MKT <span class="id-short">#-----</span></div>
+                <div class="time-rem-wrap">
+                    <span>TIME</span>
+                    <span class="timer-badge" id="timerBadge"><span id="timer">--</span>s</span>
                 </div>
             </div>
-        </div>
 
-        <div class="notice-bar">
-            <i class="fas fa-volume-high notice-icon"></i>
-            <div class="notice-txt">DK WIN WinGo 30sec Singapore Server Connected · 1-Step Single Number Signal!</div>
-            <button class="notice-detail" id="detailBtn" type="button">Detail</button>
-        </div>
-
-        <div class="mode-bar">
-            <div class="mode-item active"><div class="mode-clock"><i class="fas fa-clock"></i></div><span>WinGo<br>30sec</span></div>
-            <div class="mode-item"><div class="mode-clock"><i class="fas fa-clock"></i></div><span>WinGo<br>1Min</span></div>
-            <div class="mode-item"><div class="mode-clock"><i class="fas fa-clock"></i></div><span>WinGo<br>3Min</span></div>
-            <div class="mode-item"><div class="mode-clock"><i class="fas fa-clock"></i></div><span>WinGo<br>5Min</span></div>
-        </div>
-
-        <!-- 🎫 GOLDEN WINGO 30SEC TICKET CARD -->
-        <div class="ticket-card">
-            <div class="ticket-divider"></div>
-            <div class="ticket-left">
-                <div class="how-pill"><i class="fas fa-receipt"></i> How to play</div>
-                <div class="ticket-mkt-name">WinGo 30sec</div>
-                <div class="last5-row" id="last5Balls"></div>
-            </div>
-            <div class="ticket-right">
-                <div class="time-rem-lab">Time remaining</div>
-                <div class="timer-digits" id="timerDigits">
-                    <div class="t-box" id="tMin1">0</div>
-                    <div class="t-box" id="tMin2">0</div>
-                    <div class="t-colon">:</div>
-                    <div class="t-box" id="tSec1">3</div>
-                    <div class="t-box" id="tSec2">0</div>
+            <div class="hud-middle">
+                <div class="live-rail">
+                    <div class="live-node">L</div>
+                    <div class="live-node">I</div>
+                    <div class="live-node">V</div>
+                    <div class="live-node active-e">E</div>
                 </div>
-                <div class="ticket-period" id="perNum">SYNCING...</div>
-            </div>
-        </div>
 
-        <!-- 🎯 MAIN SIGNAL BOARD -->
-        <div class="board-card">
-            <div class="board-loading" id="boardLoading"><div class="mini-spin"></div><span>1-STEP MARKET ANALYSIS SYNCING...</span></div>
-            <div class="one-step-bar">
-                <div class="step-left">
-                    <div id="topSingleBall"><span style="font-size:12px;font-weight:800;color:#8f96a8;">?</span></div>
-                    <div>
-                        <div class="step-badge"><i class="fas fa-circle-check"></i><span id="stepStatusTxt">SINGAPORE 30S SIGNAL</span></div>
-                        <div class="step-acc">Accuracy: <span id="accVal">--%</span> · WIN: <span id="winHead">0</span> · STREAK: <span id="streakHead">0</span></div>
+                <!-- Borderless Signal Box with Crisp Green Matrix Code -->
+                <div class="signal-screen" id="signalScreen">
+                    <canvas id="matrixCanvas" class="signal-matrix-canvas"></canvas>
+                    <div class="signal-sublabel" id="signalSublabel">LIVE SIGNAL</div>
+                    <div id="predictionOutput">
+                        <div class="standby-box">
+                            <div class="radar-dot"></div>
+                            <span class="standby-txt">TAP NEXT HACK</span>
+                        </div>
                     </div>
                 </div>
-                <div class="sig-call-chip" id="sigCallChip">WAIT...</div>
             </div>
 
-            <div class="color-bars">
-                <div class="c-bar green" id="btnGreen">Green</div>
-                <div class="c-bar violet" id="btnViolet">Violet</div>
-                <div class="c-bar red" id="btnRed">Red</div>
-            </div>
+            <button class="next-hack-btn" id="nextHackBtn" onclick="triggerNextHack()">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>NEXT HACK</span>
+            </button>
 
-            <div class="ball-grid-box" id="ballGrid"></div>
-
-            <div class="mult-row" id="multRow">
-                <div class="m-chip rand">Random</div>
-                <div class="m-chip active" data-mult="1">X1</div>
-                <div class="m-chip" data-mult="5">X5</div>
-                <div class="m-chip" data-mult="10">X10</div>
-                <div class="m-chip" data-mult="20">X20</div>
-                <div class="m-chip" data-mult="50">X50</div>
-                <div class="m-chip" data-mult="100">X100</div>
-            </div>
-
-            <div class="big-small-pill">
-                <div class="bs-half big" id="splitBig"><span>Big</span><span class="bs-badge">SIGNAL</span></div>
-                <div class="bs-half small" id="splitSmall"><span>Small</span><span class="bs-badge">SIGNAL</span></div>
+            <div class="timer-bar-bg">
+                <div class="timer-bar-fill" id="timerBar"></div>
             </div>
         </div>
 
-        <div class="tabs-row">
-            <button class="tab-btn active" id="tabSignal" type="button">Signal history</button>
-            <button class="tab-btn" id="tabMarket" type="button">Game history</button>
-            <button class="tab-btn" id="tabStats" type="button">Win / Loss</button>
-        </div>
-
-        <div class="table-card" id="panelSignal">
-            <div class="tbl-head"><div>Period</div><div>Signal</div><div>Number</div><div>Status</div></div>
-            <div class="tbl-body" id="hList"><div class="empty-log">সিঙ্গাপুর 30S লাইভ সিগন্যাল শুরু হলে ফলাফল এখানে দেখাবে...</div></div>
-        </div>
-
-        <div class="table-card" id="panelMarket" style="display:none;">
-            <div class="tbl-head"><div>Period</div><div>Number</div><div>Big Small</div><div>Color</div></div>
-            <div class="tbl-body" id="mktList"><div class="empty-log">মার্কেট ডাটা লোড হচ্ছে...</div></div>
-        </div>
-
-        <div class="table-card" id="panelStats" style="display:none;">
-            <div class="tbl-head" style="grid-template-columns:1fr;"><div>SINGAPORE 30S LIVE PERFORMANCE</div></div>
-            <div class="stats-panel">
-                <div class="st-card"><div class="st-lab">TOTAL WINS</div><div class="st-val green" id="winCount">0</div></div>
-                <div class="st-card"><div class="st-lab">TOTAL LOSS</div><div class="st-val red" id="lossCount">0</div></div>
-                <div class="st-card"><div class="st-lab">WIN RATE</div><div class="st-val orange" id="rateVal">0%</div></div>
-                <div class="st-card"><div class="st-lab">WIN STREAK</div><div class="st-val blue" id="streakVal">0</div></div>
+        <div class="hud-footer">
+            <div class="core-status">
+                <div class="vpn-dot" id="serverDot"></div>
+                <span id="serverStatusText">RTDB CONNECTING</span>
+            </div>
+            <div class="footer-metrics">
+                <span class="mkt-pill" id="hudStatusCode">PIN_LOCKE9</span>
+                <span id="pingTxt">--ms</span>
             </div>
         </div>
     </div>
 
-    <div class="result-overlay" id="resultOverlay"><div class="result-big" id="resultBig">WIN</div></div>
-</div>
+    <script>
+        const SMALL_IMAGES = [
+            "https://i.postimg.cc/Dmjb4krJ/small1.png",
+            "https://i.postimg.cc/wyx73076/small2.png",
+            "https://i.postimg.cc/Fk7zVzyk/small3.png",
+            "https://i.postimg.cc/mhDPsXvB/small4.png",
+            "https://i.postimg.cc/DmM8yQhY/small5.png"
+        ];
 
-<div id="toastBox"></div>
+        const BIG_IMAGES = [
+            "https://i.postimg.cc/hXFvVSfp/big1.png",
+            "https://i.postimg.cc/jWcjVPvW/big2.png",
+            "https://i.postimg.cc/ftbRMygq/big3.png",
+            "https://i.postimg.cc/ftbRMyrR/big4.png",
+            "https://i.postimg.cc/jnwqJ9TX/big5.png"
+        ];
 
-<script>
- const firebaseConfig = {
-                apiKey: "AIzaSyBPBQOeApFZQwGX8G4mZxhY5C2jjN6VWmU",
-                authDomain: "dkwin-panel-ai.firebaseapp.com",
-                databaseURL: "https://dkwin-panel-ai-default-rtdb.firebaseio.com",
-                projectId: "dkwin-panel-ai",
-                storageBucket: "dkwin-panel-ai.firebasestorage.app",
-                messagingSenderId: "925573387640",
-                appId: "1:925573387640:web:8faf648b0b89933c89e48d",
-                measurementId: "G-X3ZFCRWEH8"
-            };
-    var PANEL_PASSWORD = "VIP9";
-    var API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json";
-    var MULT_STEPS = [1, 5, 10, 20, 50, 100];
+        // --- Updated Firebase Configuration (dkwin-panel-ai) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPBQOeApFZQwGX8G4mZxhY5C2jjN6VWmU",
+            authDomain: "dkwin-panel-ai.firebaseapp.com",
+            databaseURL: "https://dkwin-panel-ai-default-rtdb.firebaseio.com",
+            projectId: "dkwin-panel-ai",
+            storageBucket: "dkwin-panel-ai.firebasestorage.app",
+            messagingSenderId: "925573387640",
+            appId: "1:925573387640:web:8faf648b0b89933c89e48d",
+            measurementId: "G-X3ZFCRWEH8"
+        };
 
-    const SMALL_IMAGES = [
-        "https://i.postimg.cc/Dmjb4krJ/small1.png",
-        "https://i.postimg.cc/wyx73076/small2.png",
-        "https://i.postimg.cc/Fk7zVzyk/small3.png",
-        "https://i.postimg.cc/mhDPsXvB/small4.png",
-        "https://i.postimg.cc/DmM8yQhY/small5.png"
-    ];
+        let db = null;
+        let rtdbConnected = false;
+        let serverTimeOffset = 0;
+        let epochSynced = false;
+        let lastSeq = 0;
+        let controlState = { paused: false, maint: false, kill: false };
+        let rtdbLiveSignal = null;
+        let currentHudStatus = "BOOT_30S_HUD";
 
-    const BIG_IMAGES = [
-        "https://i.postimg.cc/hXFvVSfp/big1.png",
-        "https://i.postimg.cc/jWcjVPvW/big2.png",
-        "https://i.postimg.cc/ftbRMygq/big3.png",
-        "https://i.postimg.cc/ftbRMyrR/big4.png",
-        "https://i.postimg.cc/jnwqJ9TX/big5.png"
-    ];
-
-    var isAuthenticated = false;
-    var isServerConnected = false;
-    var currentPeriod = null;
-    var lastSignalPeriod = null;
-    var apiHistoryData = [];
-    var trackedSignals = [];
-    var stats = { win: 0, loss: 0, streak: 0, multIdx: 0, multStep: 1 };
-    var walletBalance = 22.83;
-    var isFetching = false;
-    var failedFetchCount = 0;
-
-    function getBallImage(n) {
-        if (n >= 0 && n <= 4) return SMALL_IMAGES[n];
-        if (n >= 5 && n <= 9) return BIG_IMAGES[n - 5];
-        return SMALL_IMAGES[0];
-    }
-
-    function getBallFallbackClass(n) {
-        if (n === 0) return 'b-0';
-        if (n === 5) return 'b-5';
-        if ([1, 3, 7, 9].indexOf(n) !== -1) return 'b-g';
-        return 'b-r';
-    }
-
-    function createLinkBallHTML(n, sizeCls) {
-        var imgUrl = getBallImage(n);
-        var fbCls = getBallFallbackClass(n);
-        return '<div class="link-ball ' + sizeCls + '">' +
-            '<img src="' + imgUrl + '" alt="' + n + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
-            '<div class="link-ball-fb ' + fbCls + '"><div class="link-ball-fb-in">' + n + '</div></div>' +
-        '</div>';
-    }
-
-    function initBallGrid() {
-        var grid = document.getElementById('ballGrid');
-        var html = '';
-        for (var i = 0; i <= 9; i++) {
-            html += '<div class="ball-cell" id="ballCell-' + i + '">' +
-                createLinkBallHTML(i, 'board') +
-                '<span class="ball-sig-tag">PICK</span>' +
-            '</div>';
-        }
-        grid.innerHTML = html;
-    }
-    initBallGrid();
-
-    function toast(msg) {
-        var box = document.getElementById('toastBox');
-        var el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(function () { el.remove(); }, 2200);
-    }
-
-    /* Wallet Interactions */
-    function renderWallet() {
-        document.getElementById('walletAmt').textContent = '৳' + walletBalance.toFixed(2);
-    }
-    document.getElementById('walletRefreshBtn').addEventListener('click', function () {
-        var btn = this;
-        btn.classList.add('spin');
-        setTimeout(function () { btn.classList.remove('spin'); }, 450);
-        fetchHistory();
-        toast('Balance & Server Synced!');
-    });
-    document.getElementById('walletAmt').addEventListener('click', function () {
-        var v = prompt('Enter Wallet Balance (৳):', walletBalance.toFixed(2));
-        if (v !== null && !isNaN(parseFloat(v))) {
-            walletBalance = Math.max(0, parseFloat(v));
-            renderWallet();
-        }
-    });
-    document.getElementById('btnDeposit').addEventListener('click', function () {
-        var v = prompt('Deposit Amount (৳):', '100');
-        if (v !== null && !isNaN(parseFloat(v)) && parseFloat(v) > 0) {
-            walletBalance += parseFloat(v);
-            renderWallet();
-            toast('Deposited ৳' + parseFloat(v).toFixed(2));
-        }
-    });
-    document.getElementById('btnWithdraw').addEventListener('click', function () {
-        var v = prompt('Withdraw Amount (৳):', '10');
-        if (v !== null && !isNaN(parseFloat(v)) && parseFloat(v) > 0) {
-            if (parseFloat(v) > walletBalance) { toast('Insufficient Balance!'); return; }
-            walletBalance -= parseFloat(v);
-            renderWallet();
-            toast('Withdrawn ৳' + parseFloat(v).toFixed(2));
-        }
-    });
-    document.getElementById('detailBtn').addEventListener('click', function () {
-        toast('Singapore WinGo 30S · 1-Step Live Server Active');
-    });
-
-    var tabBtns = [
-        { btn: 'tabSignal', panel: 'panelSignal' },
-        { btn: 'tabMarket', panel: 'panelMarket' },
-        { btn: 'tabStats', panel: 'panelStats' }
-    ];
-    tabBtns.forEach(function (t) {
-        document.getElementById(t.btn).addEventListener('click', function () {
-            tabBtns.forEach(function (x) {
-                document.getElementById(x.btn).classList.remove('active');
-                document.getElementById(x.panel).style.display = 'none';
-            });
-            document.getElementById(t.btn).classList.add('active');
-            document.getElementById(t.panel).style.display = 'block';
-        });
-    });
-
-    function setOfflineGuard(show, title, desc) {
-        var guard = document.getElementById('offlineGuard');
-        if (show) {
-            if (title) document.getElementById('offlineTitle').textContent = title;
-            if (desc) document.getElementById('offlineDesc').textContent = desc;
-            guard.classList.add('show');
-        } else {
-            guard.classList.remove('show');
-        }
-    }
-
-    function updateConnectionUI(online, ping) {
-        var srvChip = document.getElementById('srvChip');
-        if (online) {
-            srvChip.classList.remove('offline');
-            document.getElementById('srvTxt').textContent = 'SINGAPORE SERVER CONNECTED';
-            if (ping) document.getElementById('pingTxt').textContent = '30S · ' + ping + 'ms';
-            setOfflineGuard(false);
-        } else {
-            srvChip.classList.add('offline');
-            document.getElementById('srvTxt').textContent = 'SERVER DISCONNECTED';
-            document.getElementById('pingTxt').textContent = '30S · OFFLINE';
-        }
-    }
-
-    window.addEventListener('offline', function () {
-        isServerConnected = false;
-        updateConnectionUI(false);
-        if (isAuthenticated) {
-            setOfflineGuard(true, 'NO INTERNET CONNECTION', 'ইন্টারনেট ডাটা বা Wi-Fi চালু নেই। ডাটা কানেকশন ছাড়া লাইভ সিগন্যাল শো করবে না।');
-        }
-    });
-
-    window.addEventListener('online', function () {
-        if (isAuthenticated) {
-            setOfflineGuard(true, 'RECONNECTING SINGAPORE SERVER...', 'ইন্টারনেট পাওয়া গেছে, সিঙ্গাপুর WinGo 30sec সার্ভারের সাথে কানেক্ট হচ্ছে...');
-            fetchHistory();
-        }
-    });
-
-    document.getElementById('retryBtn').addEventListener('click', function () {
-        if (!navigator.onLine) { toast('Turn ON Internet Data First!'); return; }
-        fetchHistory();
-    });
-
-    var passIn = document.getElementById('passIn');
-    var passToggle = document.getElementById('passToggle');
-    var lgnBtn = document.getElementById('lgnBtn');
-
-    passToggle.addEventListener('click', function () {
-        var isPass = passIn.type === 'password';
-        passIn.type = isPass ? 'text' : 'password';
-        passToggle.innerHTML = isPass ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
-    });
-
-    function attemptLogin() {
-        if (!navigator.onLine) {
-            document.getElementById('lgnErr').textContent = "NO INTERNET! TURN ON MOBILE DATA / WIFI!";
-            setTimeout(function () { document.getElementById('lgnErr').textContent = ""; }, 2500);
-            return;
-        }
-        if (passIn.value.trim() === PANEL_PASSWORD) {
-            isAuthenticated = true;
-            document.getElementById('passOverlay').classList.remove('show');
-            document.getElementById('fp').classList.add('vis');
-            setOfflineGuard(true, 'CONNECTING SINGAPORE SERVER...', 'সিঙ্গাপুর WinGo 30sec সার্ভারের সাথে সংযোগ স্থাপন হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
-            fetchHistory();
-            setInterval(fetchHistory, 1000);
-            setInterval(mainLoop, 200);
-        } else {
-            document.getElementById('lgnErr').textContent = "INVALID ACCESS CODE!";
-            setTimeout(function () { document.getElementById('lgnErr').textContent = ""; }, 2000);
-        }
-    }
-
-    lgnBtn.addEventListener('click', attemptLogin);
-    passIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') attemptLogin(); });
-
-    function getSize(n) { return n >= 5 ? 'BIG' : 'SMALL'; }
-
-    /* 1-STEP SINGLE NUMBER SIGNAL GENERATOR FOR 30S */
-    function generateSignal(period) {
-        var recent = apiHistoryData.slice(0, 10);
-        var bigCount = 0, smallCount = 0, sumLast3 = 0;
-
-        recent.forEach(function (item, idx) {
-            if (item.size === 'BIG') bigCount++;
-            else smallCount++;
-            if (idx < 3) sumLast3 += item.num;
-        });
-
-        var size = 'BIG';
-        if (recent.length >= 3) {
-            var s0 = recent[0].size, s1 = recent[1].size, s2 = recent[2].size;
-            if (s0 === s1 && s1 === s2) {
-                size = (recent.length >= 4 && recent[3].size === s0)
-                    ? (s0 === 'BIG' ? 'SMALL' : 'BIG')
-                    : s0;
-            } else if (s0 !== s1 && s1 !== s2) {
-                size = s0 === 'BIG' ? 'SMALL' : 'BIG';
-            } else {
-                size = bigCount >= smallCount ? 'SMALL' : 'BIG';
-            }
+        function setHudStatus(statusCode) {
+            currentHudStatus = statusCode;
+            const el = document.getElementById('hudStatusCode');
+            if (el) el.innerText = statusCode;
         }
 
-        var tail = parseInt(period.slice(-4), 10) || 0;
-        var pool = size === 'BIG' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
-        var lastNum = recent.length > 0 ? recent[0].num : -1;
-
-        var idx = (tail + sumLast3) % pool.length;
-        if (pool[idx] === lastNum) idx = (idx + 1) % pool.length;
-
-        var num = pool[idx];
-        var conf = 94 + ((tail + sumLast3) % 6);
-        return { size: size, num: num, conf: conf };
-    }
-
-    function updateBoardHighlights(sig) {
-        /* 1. Highlight ONLY 1 Single Predicted Ball (0-9) */
-        for (var i = 0; i <= 9; i++) {
-            document.getElementById('ballCell-' + i).classList.toggle('sig-ball', i === sig.num);
-        }
-
-        /* 2. Highlight Matching Color Bar(s) */
-        var n = sig.num;
-        var hasGreen = (n === 5 || [1, 3, 7, 9].indexOf(n) !== -1);
-        var hasRed = (n === 0 || [2, 4, 6, 8].indexOf(n) !== -1);
-        var hasViolet = (n === 0 || n === 5);
-
-        document.getElementById('btnGreen').classList.toggle('sig-hit', hasGreen);
-        document.getElementById('btnViolet').classList.toggle('sig-hit', hasViolet);
-        document.getElementById('btnRed').classList.toggle('sig-hit', hasRed);
-
-        /* 3. Highlight Big / Small Split Pill */
-        document.getElementById('splitBig').classList.toggle('sig-active', sig.size === 'BIG');
-        document.getElementById('splitSmall').classList.toggle('sig-active', sig.size === 'SMALL');
-
-        /* 4. Highlight Active Multiplier Chip */
-        document.querySelectorAll('#multRow .m-chip[data-mult]').forEach(function (chip) {
-            chip.classList.toggle('active', parseInt(chip.getAttribute('data-mult'), 10) === stats.multStep);
-        });
-
-        /* 5. Keep Hidden Signal Values Synced */
-        document.getElementById('topSingleBall').innerHTML = createLinkBallHTML(sig.num, 'med');
-        var callChip = document.getElementById('sigCallChip');
-        callChip.textContent = sig.size + ' · NO: ' + sig.num + ' · X' + stats.multStep;
-        callChip.className = 'sig-call-chip' + (sig.size === 'SMALL' ? ' is-small' : '');
-
-        document.getElementById('accVal').textContent = sig.conf + '%';
-        document.getElementById('stepStatusTxt').textContent = '1-STEP SIGNAL READY';
-    }
-
-    function applySignal(period) {
-        if (!navigator.onLine || !isServerConnected) return;
-        document.getElementById('perNum').textContent = period;
-        document.getElementById('boardLoading').classList.add('show');
-        document.getElementById('stepStatusTxt').textContent = 'ANALYZING 30S CYCLE...';
-
-        setTimeout(function () {
-            if (!navigator.onLine || !isServerConnected) return;
-            var sig = generateSignal(period);
-            document.getElementById('boardLoading').classList.remove('show');
-            updateBoardHighlights(sig);
-
-            var exists = trackedSignals.some(function (s) { return s.period === period; });
-            if (!exists) {
-                trackedSignals.unshift({
-                    period: period,
-                    predictedSize: sig.size,
-                    predictedNum: sig.num,
-                    actualNum: null,
-                    status: 'PENDING'
-                });
-                if (trackedSignals.length > 30) trackedSignals.pop();
-                renderTrackedHistory();
-            }
-        }, 300);
-    }
-
-    function renderLast5TicketBalls() {
-        var el = document.getElementById('last5Balls');
-        if (apiHistoryData.length === 0) return;
-        var html = '';
-        apiHistoryData.slice(0, 5).forEach(function (item) {
-            html += createLinkBallHTML(item.num, 'mini');
-        });
-        el.innerHTML = html;
-    }
-
-    function renderMarketHistory() {
-        var c = document.getElementById('mktList');
-        if (apiHistoryData.length === 0) return;
-        var html = '';
-        apiHistoryData.slice(0, 15).forEach(function (item) {
-            var n = item.num;
-            var numCls = (n === 0 || n === 5) ? 'v' : ([1, 3, 7, 9].indexOf(n) !== -1 ? 'g' : 'r');
-            var sizeCls = item.size === 'BIG' ? 'big' : 'small';
-            var sizeLabel = item.size === 'BIG' ? 'Big' : 'Small';
-            var dotsHtml = (n === 0) ? '<span class="c-dot r"></span><span class="c-dot v"></span>'
-                : (n === 5) ? '<span class="c-dot g"></span><span class="c-dot v"></span>'
-                : ([1, 3, 7, 9].indexOf(n) !== -1 ? '<span class="c-dot g"></span>' : '<span class="c-dot r"></span>');
-
-            html += '<div class="tbl-row">' +
-                '<div class="row-per">' + item.period + '</div>' +
-                '<div class="row-num-big ' + numCls + '">' + n + '</div>' +
-                '<div class="row-size ' + sizeCls + '">' + sizeLabel + '</div>' +
-                '<div class="color-dots">' + dotsHtml + '</div>' +
-            '</div>';
-        });
-        c.innerHTML = html;
-    }
-
-    function renderTrackedHistory() {
-        var c = document.getElementById('hList');
-        if (trackedSignals.length === 0) {
-            c.innerHTML = '<div class="empty-log">সিঙ্গাপুর 30S লাইভ সিগন্যাল শুরু হলে ফলাফল এখানে দেখাবে...</div>';
-            return;
-        }
-        var html = '';
-        trackedSignals.forEach(function (sig) {
-            var sizeCls = sig.predictedSize === 'BIG' ? 'big' : 'small';
-            var numHtml = sig.actualNum !== null
-                ? createLinkBallHTML(sig.actualNum, 'mini')
-                : '<span style="color:#8e97ab;font-weight:800;">?</span>';
-            var stCls = sig.status === 'WIN' ? 'win' : (sig.status === 'LOSS' ? 'loss' : 'live');
-            var stLab = sig.status === 'PENDING' ? 'LIVE' : sig.status;
-
-            html += '<div class="tbl-row">' +
-                '<div class="row-per">' + sig.period + '</div>' +
-                '<div class="row-size ' + sizeCls + '">' + sig.predictedSize + ' (' + sig.predictedNum + ')</div>' +
-                '<div style="display:flex;justify-content:center;">' + numHtml + '</div>' +
-                '<div><span class="st-pill ' + stCls + '">' + stLab + '</span></div>' +
-            '</div>';
-        });
-        c.innerHTML = html;
-    }
-
-    function updateStatsUI() {
-        document.getElementById('winCount').textContent = stats.win;
-        document.getElementById('lossCount').textContent = stats.loss;
-        document.getElementById('streakVal').textContent = stats.streak;
-        document.getElementById('winHead').textContent = stats.win;
-        document.getElementById('streakHead').textContent = stats.streak;
-        var total = stats.win + stats.loss;
-        document.getElementById('rateVal').textContent = total > 0 ? Math.round((stats.win / total) * 100) + '%' : '0%';
-    }
-
-    function checkResults() {
-        if (apiHistoryData.length === 0 || trackedSignals.length === 0) return;
-        var updated = false, latestResolvedWin = null;
-
-        for (var i = trackedSignals.length - 1; i >= 0; i--) {
-            var sig = trackedSignals[i];
-            if (sig.status === 'PENDING') {
-                var matched = apiHistoryData.find(function (item) {
-                    return String(item.period) === String(sig.period);
-                });
-                if (matched) {
-                    var isWin = (matched.size === sig.predictedSize);
-                    sig.actualNum = matched.num;
-                    sig.status = isWin ? 'WIN' : 'LOSS';
-                    if (isWin) {
-                        stats.win++; stats.streak++;
-                        stats.multIdx = 0;
-                        stats.multStep = MULT_STEPS[0];
-                    } else {
-                        stats.loss++; stats.streak = 0;
-                        stats.multIdx = (stats.multIdx + 1) % MULT_STEPS.length;
-                        stats.multStep = MULT_STEPS[stats.multIdx];
-                    }
-                    latestResolvedWin = isWin;
-                    updated = true;
-                }
-            }
-        }
-        if (updated) {
-            updateStatsUI();
-            if (latestResolvedWin !== null) showResultOverlay(latestResolvedWin);
-            renderTrackedHistory();
-        }
-    }
-
-    function showResultOverlay(win) {
-        var ov = document.getElementById('resultOverlay');
-        var big = document.getElementById('resultBig');
-        big.textContent = win ? 'WIN' : 'LOSS';
-        big.className = 'result-big ' + (win ? 'win' : 'loss');
-        ov.classList.add('show');
-        setTimeout(function () { ov.classList.remove('show'); }, 1250);
-    }
-
-    async function fetchHistory() {
-        if (!navigator.onLine) {
-            isServerConnected = false; updateConnectionUI(false);
-            if (isAuthenticated) setOfflineGuard(true, 'NO INTERNET CONNECTION', 'ইন্টারনেট ডাটা বা Wi-Fi চালু নেই। ডাটা কানেকশন ছাড়া সিগন্যাল শো করবে না।');
-            return;
-        }
-        if (isFetching) return;
-        isFetching = true;
-        var t0 = performance.now();
-
+        // Initialize Firebase & Bind Config
         try {
-            var res = await fetch(API_URL + "?ts=" + Date.now(), { cache: "no-store" });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            var json = await res.json();
-            var ping = Math.max(1, Math.round(performance.now() - t0));
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            db = firebase.database();
+            setHudStatus("CFG_BOUND");
+        } catch (err) {
+            console.warn("Firebase init error:", err);
+            setHudStatus("FATAL_HUD_RESET");
+        }
 
-            if (json.data && json.data.list && json.data.list.length > 0) {
-                var wasDisconnected = !isServerConnected;
-                isServerConnected = true; failedFetchCount = 0;
-                updateConnectionUI(true, ping);
-                if (wasDisconnected) toast('Singapore 30S Server Connected!');
+        let lastP = null;
+        let _active = false;
+        let currentSignal = null;
+        let predictedSignals = {};
+        let unlockedPeriod = null;
+        let isHacking = false;
+        let hackInterval = null;
+        let lastRenderedKey = null;
+        let evaluatedPeriods = new Set();
+        let overlayTimeout = null;
+        let latestHistory = [];
+        let streamsStarted = false;
 
-                var latest = json.data.list[0];
-                currentPeriod = (BigInt(latest.issueNumber) + 1n).toString();
-                apiHistoryData = json.data.list.slice(0, 20).map(function (item) {
-                    var n = parseInt(item.number, 10);
-                    return { period: item.issueNumber, num: n, size: getSize(n) };
-                });
+        // --- Firebase RTDB Core Service (.info/connected & .info/serverTimeOffset) ---
+        function initFirebaseService() {
+            if (!db) return;
 
-                renderLast5TicketBalls();
-                renderMarketHistory();
-                checkResults();
+            // 05 RTDB_CONNECTED / 06 RTDB_DISCONNECTED
+            db.ref(".info/connected").on("value", (snap) => {
+                rtdbConnected = snap.val() === true;
+                updateConnectionStatus();
+                if (rtdbConnected && _active) {
+                    setHudStatus("RTDB_CONNECTED");
+                } else if (!rtdbConnected) {
+                    setHudStatus("RTDB_DISCONNECTED");
+                }
+            });
 
-                if (currentPeriod && currentPeriod !== lastSignalPeriod) {
-                    lastSignalPeriod = currentPeriod;
-                    applySignal(currentPeriod);
+            // 07 EPOCH_SYNCING / 08 EPOCH_LOCKED
+            setHudStatus("EPOCH_SYNCING");
+            db.ref(".info/serverTimeOffset").on("value", (snap) => {
+                const offset = snap.val();
+                if (typeof offset === "number") {
+                    serverTimeOffset = offset;
+                    epochSynced = true;
+                    if (_active && rtdbConnected) setHudStatus("EPOCH_LOCKED");
+                }
+            });
+        }
+
+        // Start Server -> RTDB Streams after PIN_UNLOCKED
+        function startFirebaseStreams() {
+            if (!db || streamsStarted) return;
+            streamsStarted = true;
+
+            const handleRuleError = (err) => {
+                console.warn("RTDB stream warning:", err?.code || err?.message);
+                if (err?.code === "PERMISSION_DENIED") {
+                    setHudStatus("RULES_REJECTED");
+                } else {
+                    setHudStatus("REST_FALLBACK_30S");
+                }
+            };
+
+            // 31 ADMIN_HOLD_30S / 32 MAINT_30S_MODE / 33 KILL_SWITCH_30S
+            db.ref("wingo30s/control").on("value", (snap) => {
+                const val = snap.val() || {};
+                controlState = {
+                    paused: Boolean(val.paused),
+                    maint: Boolean(val.maint),
+                    kill: Boolean(val.kill)
+                };
+
+                const dragBox = document.getElementById('dragBox');
+                if (controlState.kill) {
+                    setHudStatus("KILL_SWITCH_30S");
+                    dragBox.style.display = "none";
+                } else {
+                    if (_active && navigator.onLine) dragBox.style.display = "flex";
+                    if (controlState.maint) setHudStatus("MAINT_30S_MODE");
+                    else if (controlState.paused) setHudStatus("ADMIN_HOLD_30S");
+                    else setHudStatus("RECOVER_SNAPSHOT");
+                }
+                lastRenderedKey = null;
+                loop();
+            }, handleRuleError);
+
+            // 13 BIG_SIGNAL_LIVE / 14 SMALL_SIGNAL_LIVE / 25 SEQ_ACCEPTED / 26 SEQ_DROPPED_DUP
+            db.ref("wingo30s/liveSignal").on("value", (snap) => {
+                const data = snap.val();
+                if (!data || typeof data !== "object") return;
+
+                const incomingSeq = Number(data.seq || 0);
+                if (incomingSeq > 0 && incomingSeq <= lastSeq) {
+                    setHudStatus("SEQ_DROPPED_DUP");
+                    return;
+                }
+
+                const size = String(data.size || "").toUpperCase();
+                const period = data.period ? String(data.period) : null;
+                const num = parseInt(data.number, 10);
+
+                if (!period || (size !== "BIG" && size !== "SMALL") || isNaN(num) || num < 0 || num > 9) {
+                    setHudStatus("PAYLOAD_INVALID");
+                    return;
+                }
+
+                if (incomingSeq > 0) lastSeq = incomingSeq;
+                setHudStatus("SEQ_ACCEPTED");
+
+                const color = data.color
+                    ? String(data.color).toUpperCase()
+                    : (num % 2 === 1 ? "GREEN" : "RED");
+                const imageUrl = (size === "SMALL")
+                    ? SMALL_IMAGES[Math.min(4, Math.max(0, num))]
+                    : BIG_IMAGES[Math.min(4, Math.max(0, num - 5))];
+                const percent = Number(data.confidence || data.percent || 94);
+
+                rtdbLiveSignal = {
+                    period,
+                    size,
+                    number: num,
+                    color,
+                    image: imageUrl,
+                    percent,
+                    shot: data.shot || null,
+                    seq: incomingSeq
+                };
+
+                predictedSignals[period] = rtdbLiveSignal;
+                setHudStatus(size === "BIG" ? "BIG_SIGNAL_LIVE" : "SMALL_SIGNAL_LIVE");
+
+                if (unlockedPeriod === period) {
+                    currentSignal = rtdbLiveSignal;
+                    lastRenderedKey = null;
+                    loop();
+                }
+            }, handleRuleError);
+        }
+
+        function syncResultToFirebase(period, predicted, actualNum, actualSize, isWin) {
+            if (!db || !rtdbConnected) return;
+            try {
+                const statusTag = isWin
+                    ? (actualSize === "BIG" ? "RESULT_BIG_WIN" : "RESULT_SMALL_WIN")
+                    : "RESULT_MISS_FLIP";
+                setHudStatus(statusTag);
+
+                db.ref(`wingo30s/results/${period}`).set({
+                    period: String(period),
+                    predictedSize: predicted.size,
+                    predictedNum: predicted.number,
+                    actualSize,
+                    actualNum,
+                    outcome: isWin ? "WIN" : "LOSS",
+                    status: statusTag,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        initFirebaseService();
+
+        // --- Crisp Green English Letters & Numbers Code Rain Inside Signal Box ---
+        (function initSignalMatrix() {
+            const canvas = document.getElementById('matrixCanvas');
+            const box = document.getElementById('signalScreen');
+            if (!canvas || !box) return;
+            const ctx = canvas.getContext('2d');
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            const fontSize = 9;
+            let drops = [];
+
+            function resize() {
+                const w = box.clientWidth;
+                const h = box.clientHeight;
+                if (w > 0 && h > 0) {
+                    canvas.width = w;
+                    canvas.height = h;
+                    const cols = Math.floor(w / fontSize) + 1;
+                    drops = Array.from({ length: cols }, () => Math.random() * -10);
+                }
+            }
+
+            setInterval(() => {
+                if (!_active) return;
+                if (canvas.width !== box.clientWidth || canvas.height !== box.clientHeight) resize();
+                if (canvas.width === 0 || canvas.height === 0) return;
+
+                ctx.fillStyle = 'rgba(1, 9, 11, 0.17)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.font = `900 ${fontSize}px Outfit, Inter, sans-serif`;
+                for (let i = 0; i < drops.length; i++) {
+                    const ch = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillStyle = (Math.random() > 0.25) ? '#00ff66' : '#c6ffd9';
+                    ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.91) {
+                        drops[i] = 0;
+                    }
+                    drops[i] += 0.8;
+                }
+            }, 60);
+        })();
+
+        function renderSignalLoader(labelText) {
+            return `
+                <div class="cyber-loader-wrap">
+                    <div class="quantum-orbit">
+                        <div class="q-arc q-arc-1"></div>
+                        <div class="q-arc q-arc-2"></div>
+                        <div class="q-arc q-arc-3"></div>
+                    </div>
+                    <span class="loader-text">${labelText}</span>
+                    <div class="loader-scan-track"><div class="loader-scan-bar"></div></div>
+                </div>
+            `;
+        }
+
+        function render5SecLoader(secLeft) {
+            return `
+                <div class="cyber-loader-wrap">
+                    <div class="quantum-orbit">
+                        <div class="q-arc q-arc-1"></div>
+                        <div class="q-arc q-arc-2"></div>
+                        <div class="q-arc q-arc-3"></div>
+                        <span class="loader-sec-num" id="hackCountdownNum">${secLeft}</span>
+                    </div>
+                    <span class="loader-text">RTDB + IND SYNCING...</span>
+                    <div class="loader-scan-track"><div class="loader-fill-5s"></div></div>
+                </div>
+            `;
+        }
+
+        function createVisualEffects() {
+            const layer = document.getElementById('effectsLayer');
+            for (let i = 0; i < 40; i++) {
+                const f = document.createElement('div');
+                f.className = 'firefly';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.top = Math.random() * 100 + 'vh';
+                f.style.animationDelay = Math.random() * 5 + 's';
+                f.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                layer.appendChild(f);
+            }
+            const colors = ['#ff0055','#00ff66','#0099ff','#ffaa00','#ff00ff','#ff6600','#66ff00','#00ffff','#ff0099','#9900ff','#ffff00','#0066ff','#ff3366','#33ff99','#ff6699'];
+            for (let i = 0; i < 55; i++) {
+                const b = document.createElement('div');
+                b.className = 'falling-ball';
+                const size = Math.random() * 6 + 4;
+                b.style.width = size + 'px'; b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                b.style.boxShadow = `0 0 6px ${b.style.backgroundColor}`;
+                b.style.animationDelay = Math.random() * 5 + 's';
+                b.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                layer.appendChild(b);
+            }
+        }
+        createVisualEffects();
+
+        function makeDraggable(element) {
+            let isDragging = false, startX, startY, currentX = 0, currentY = 0;
+            function dragStart(e) {
+                if (e.target.tagName === 'INPUT' || e.target.closest('button') || e.target.classList.contains('vpn-dot')) return;
+                isDragging = true; element.style.cursor = 'grabbing';
+                const cx = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+                const cy = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+                startX = cx - currentX; startY = cy - currentY;
+                if (e.type === "touchstart") e.preventDefault();
+            }
+            function dragEnd() { if (isDragging) { isDragging = false; element.style.cursor = 'grab'; } }
+            function drag(e) {
+                if (!isDragging) return; e.preventDefault();
+                const cx = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+                const cy = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+                currentX = cx - startX; currentY = cy - startY;
+                element.style.transform = `translate(${currentX}px, ${currentY}px)`;
+            }
+            element.style.cursor = 'grab';
+            element.addEventListener("mousedown", dragStart);
+            element.addEventListener("touchstart", dragStart, { passive: false });
+            window.addEventListener("mouseup", dragEnd);
+            window.addEventListener("touchend", dragEnd);
+            window.addEventListener("mousemove", drag);
+            window.addEventListener("touchmove", drag, { passive: false });
+        }
+        makeDraggable(document.getElementById("dragBox"));
+
+        function updateConnectionStatus() {
+            const statusText = document.getElementById('serverStatusText');
+            const routeText = document.getElementById('serverRouteTxt');
+            const dot = document.getElementById('serverDot');
+            const dragBox = document.getElementById('dragBox');
+
+            if (navigator.onLine) {
+                if (rtdbConnected) {
+                    statusText.innerText = "VIP"; statusText.style.color = "#c8fff0";
+                    routeText.innerText = "100%☠️"; routeText.style.color = "#6effb8";
+                    dot.style.backgroundColor = "#00ff88"; dot.style.boxShadow = "0 0 8px #00ff88";
+                } else {
+                    statusText.innerText = "IND+BD ONLINE"; statusText.style.color = "#ffe066";
+                    routeText.innerText = "RTDB SYNCING..."; routeText.style.color = "#ffea00";
+                    dot.style.backgroundColor = "#ffaa00"; dot.style.boxShadow = "0 0 8px #ffaa00";
+                }
+                if (_active && !controlState.kill) dragBox.style.display = 'flex';
+            } else {
+                statusText.innerText = "OFFLINE"; statusText.style.color = "#ff4d6d";
+                routeText.innerText = "RECONNECTING..."; routeText.style.color = "#ff6b81";
+                dot.style.backgroundColor = "#ff1744"; dot.style.boxShadow = "0 0 8px #ff1744";
+                dragBox.style.display = 'none';
+            }
+        }
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+        function showGameResultOverlay(isWin, period, actualNum, actualSize) {
+            const overlay = document.getElementById('gameResultOverlay');
+            const badgeTop = document.getElementById('overlayBadgeTop');
+            const statusTxt = document.getElementById('overlayStatusTxt');
+            const metaTxt = document.getElementById('overlayMetaTxt');
+            const shortPeriod = period ? String(period).slice(-5) : '-----';
+
+            overlay.classList.remove('win-banner', 'loss-banner', 'show');
+            if (isWin) {
+                overlay.classList.add('win-banner');
+                badgeTop.innerText = "30S VIP VICTORY";
+                statusTxt.innerText = "WIN";
+            } else {
+                overlay.classList.add('loss-banner');
+                badgeTop.innerText = "30S ROUND RESULT";
+                statusTxt.innerText = "LOSS";
+            }
+            metaTxt.innerText = `PERIOD #${shortPeriod}  •  ${actualSize}  •  ${actualNum}`;
+            void overlay.offsetWidth;
+            overlay.classList.add('show');
+
+            if (overlayTimeout) clearTimeout(overlayTimeout);
+            overlayTimeout = setTimeout(() => overlay.classList.remove('show'), 4000);
+        }
+
+        function checkPass() {
+            if (document.getElementById('passInput').value.trim() === "VIP100") {
+                document.getElementById('loginPart').classList.add('hidden');
+                document.getElementById('appPart').classList.remove('hidden');
+                _active = true;
+                setHudStatus("PIN_UNLOCKED");
+                startFirebaseStreams();
+                updateConnectionStatus();
+                fetchData();
+                loop();
+                setInterval(loop, 1000);
+                setInterval(fetchData, 2000);
+            } else {
+                setHudStatus("PIN_LOCKED");
+                alert("❌  সঠিক পাসওয়ার্ড দাও❓");
+            }
+        }
+
+        // --- Live API Fetch with Auto-Reconnect (REST Fallback + RTDB Sync) ---
+        async function fetchData() {
+            if (!navigator.onLine) return;
+            const routeText = document.getElementById('serverRouteTxt');
+            const t0 = performance.now();
+            try {
+                const res = await fetch("https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?r=" + Date.now());
+                const json = await res.json();
+                const ping = Math.max(12, Math.min(99, Math.round(performance.now() - t0)));
+                document.getElementById('pingTxt').innerText = ping + "ms";
+
+                if (ping > 350) setHudStatus("TIME_DRIFT_WARN");
+                else if (rtdbConnected) setHudStatus("100%");
+                else setHudStatus("REST_FALLBACK_OK");
+
+                routeText.innerText = rtdbConnected ? "FIREBASE RTDB LIVE" : "REST FALLBACK OK";
+                routeText.style.color = "#6effb8";
+
+                if (json.data?.list && json.data.list.length > 0) {
+                    latestHistory = json.data.list;
+                    const latestItem = latestHistory[0];
+                    const latestIssue = String(latestItem.issueNumber);
+                    const newLastP = (BigInt(latestIssue) + 1n).toString();
+
+                    if (!evaluatedPeriods.has(latestIssue)) {
+                        evaluatedPeriods.add(latestIssue);
+                        const predicted = predictedSignals[latestIssue];
+                        if (predicted) {
+                            const actualNum = parseInt(latestItem.number, 10);
+                            const actualSize = (actualNum >= 5) ? "BIG" : "SMALL";
+                            const isWin = actualSize === predicted.size;
+                            showGameResultOverlay(isWin, latestIssue, actualNum, actualSize);
+                            syncResultToFirebase(latestIssue, predicted, actualNum, actualSize, isWin);
+                        }
+                        if (evaluatedPeriods.size > 50) {
+                            evaluatedPeriods = new Set(Array.from(evaluatedPeriods).slice(-25));
+                        }
+                    }
+                    lastP = newLastP;
+                }
+            } catch (e) {
+                setHudStatus("UPSTREAM_TIMEOUT");
+                routeText.innerText = "RECONNECTING...";
+                routeText.style.color = "#ffea00";
+                const syncedSec = Math.floor((Date.now() + serverTimeOffset) / 1000);
+                lastP = Math.floor(syncedSec / 30).toString();
+            }
+        }
+
+        // --- Live Market Trend & History Pattern Analyzer (Fallback when RTDB hasn't pushed) ---
+        function analyzeQuantumSignal(period) {
+            if (predictedSignals[period]) {
+                return predictedSignals[period];
+            }
+
+            let bigCount = 0, smallCount = 0, greenCount = 0, redCount = 0;
+            const sample = latestHistory.slice(0, 12);
+
+            sample.forEach(item => {
+                const n = parseInt(item.number, 10);
+                if (!isNaN(n)) {
+                    if (n >= 5) bigCount++; else smallCount++;
+                    if (n % 2 === 1) greenCount++; else redCount++;
+                }
+            });
+
+            let hash = 0;
+            const seed = period + "_IND_BD_LIVE_30S_" + (sample[0]?.number ?? "0");
+            for (let i = 0; i < seed.length; i++) {
+                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+                hash |= 0;
+            }
+
+            let targetSize;
+            if (sample.length >= 4) {
+                const last0 = parseInt(sample[0].number, 10) >= 5 ? "BIG" : "SMALL";
+                const last1 = parseInt(sample[1].number, 10) >= 5 ? "BIG" : "SMALL";
+                const last2 = parseInt(sample[2].number, 10) >= 5 ? "BIG" : "SMALL";
+                if (last0 === last1 && last1 === last2) {
+                    targetSize = (last0 === "BIG") ? "SMALL" : "BIG";
+                } else {
+                    targetSize = (bigCount <= smallCount) ? "BIG" : "SMALL";
                 }
             } else {
-                throw new Error("Empty server response");
+                targetSize = (Math.abs(hash) % 2 === 0) ? "BIG" : "SMALL";
             }
-        } catch (e) {
-            failedFetchCount++;
-            if (failedFetchCount >= 2 || !isServerConnected) {
-                isServerConnected = false; updateConnectionUI(false);
-                if (isAuthenticated) setOfflineGuard(true, 'SERVER DISCONNECTED', 'সিঙ্গাপুর গেম সার্ভার থেকে ডাটা পাওয়া যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
+
+            const preferOdd = (greenCount <= redCount);
+            const candidates = targetSize === "SMALL"
+                ? (preferOdd ? [1, 3] : [0, 2, 4])
+                : (preferOdd ? [5, 7, 9] : [6, 8]);
+
+            const targetNumber = candidates[Math.abs(hash) % candidates.length];
+            const colorResult = (targetNumber % 2 === 1) ? "GREEN" : "RED";
+            const imageUrl = (targetSize === "SMALL") ? SMALL_IMAGES[targetNumber] : BIG_IMAGES[targetNumber - 5];
+            const percent = 89 + (Math.abs(hash >> 2) % 10);
+
+            return { size: targetSize, number: targetNumber, color: colorResult, image: imageUrl, percent: percent };
+        }
+
+        function triggerNextHack() {
+            if (!_active || !navigator.onLine || isHacking) return;
+            if (controlState.paused || controlState.maint || controlState.kill) return;
+
+            const sec = Math.floor((Date.now() + serverTimeOffset) / 1000);
+            let rem = 30 - (sec % 30);
+            if (rem === 30) rem = 0;
+            const signalScreen = document.getElementById('signalScreen');
+
+            if (rem <= 6 || rem === 0) {
+                lastRenderedKey = "ANALYZING";
+                setHudStatus("BET_FREEZE_3S");
+                signalScreen.classList.remove('glow-green', 'glow-red');
+                document.getElementById('predictionOutput').innerHTML = renderSignalLoader('WAIT NEXT ROUND');
+                return;
             }
-        } finally {
-            isFetching = false;
+            if (!lastP) {
+                lastRenderedKey = "SYNCING";
+                setHudStatus(" রিকুয়েস্ট");
+                signalScreen.classList.remove('glow-green', 'glow-red');
+                document.getElementById('predictionOutput').innerHTML = renderSignalLoader('CONNECTING RTDB');
+                return;
+            }
+
+            isHacking = true;
+            lastRenderedKey = "HACKING";
+            signalScreen.classList.remove('glow-green', 'glow-red');
+
+            let countdown = 5;
+            document.getElementById('predictionOutput').innerHTML = render5SecLoader(countdown);
+
+            if (hackInterval) clearInterval(hackInterval);
+            hackInterval = setInterval(() => {
+                countdown--;
+                const numEl = document.getElementById('hackCountdownNum');
+                if (numEl && countdown > 0) numEl.innerText = countdown;
+            }, 1000);
+
+            setTimeout(() => {
+                clearInterval(hackInterval);
+                hackInterval = null;
+                isHacking = false;
+
+                const targetPeriod = lastP ? String(lastP) : null;
+                if (!targetPeriod) { lastRenderedKey = null; loop(); return; }
+
+                const result = analyzeQuantumSignal(targetPeriod);
+                currentSignal = { period: targetPeriod, ...result };
+                predictedSignals[targetPeriod] = currentSignal;
+                unlockedPeriod = targetPeriod;
+                setHudStatus(currentSignal.size === "BIG" ? "BIG_SIGNAL_LIVE" : "SMALL_SIGNAL_LIVE");
+                lastRenderedKey = null;
+                loop();
+            }, 5000);
         }
-    }
 
-    function mainLoop() {
-        if (!isAuthenticated || !navigator.onLine || !isServerConnected) return;
-        var now = new Date();
-        var remain = 30 - (now.getSeconds() % 30);
-        var secStr = String(remain).padStart(2, '0');
+        function loop() {
+            if (!_active) return;
+            if (!navigator.onLine) { document.getElementById('timer').innerText = "--"; return; }
 
-        document.getElementById('tMin1').textContent = '0';
-        document.getElementById('tMin2').textContent = '0';
-        document.getElementById('tSec1').textContent = secStr.charAt(0);
-        document.getElementById('tSec2').textContent = secStr.charAt(1);
+            const nowMs = Date.now() + serverTimeOffset;
+            const sec = Math.floor(nowMs / 1000);
+            const pBox = document.getElementById('periodID');
+            pBox.innerHTML = lastP
+                ? `MKT <span class="id-short">#${String(lastP).slice(-5)}</span>`
+                : `MKT <span class="id-short">SYNC</span>`;
 
-        document.getElementById('timerDigits').classList.toggle('urgent', remain <= 5);
+            let rem = 30 - (sec % 30);
+            if (rem === 30) rem = 0;
+            document.getElementById('timer').innerText = rem < 10 ? "0" + rem : rem;
 
-        if (currentPeriod && currentPeriod !== lastSignalPeriod) {
-            lastSignalPeriod = currentPeriod;
-            applySignal(currentPeriod);
+            document.getElementById('timerBadge').classList.toggle('urgent', rem <= 6);
+
+            const timerBar = document.getElementById('timerBar');
+            timerBar.style.width = ((rem / 30) * 100) + "%";
+            timerBar.style.background = (rem <= 6)
+                ? "linear-gradient(90deg, #ff2e55, #ff9100)"
+                : "linear-gradient(90deg, #00ff88, #00e5ff)";
+
+            if (isHacking) return;
+
+            const outputWrapper = document.getElementById('predictionOutput');
+            const signalScreen = document.getElementById('signalScreen');
+
+            // Control Overrides (ADMIN_HOLD_30S / MAINT_30S_MODE)
+            if (controlState.maint) {
+                if (lastRenderedKey !== "MAINT") {
+                    lastRenderedKey = "MAINT";
+                    signalScreen.classList.remove('glow-green', 'glow-red');
+                    outputWrapper.innerHTML = renderSignalLoader('MAINTENANCE MODE');
+                }
+                return;
+            }
+            if (controlState.paused) {
+                if (lastRenderedKey !== "PAUSED") {
+                    lastRenderedKey = "PAUSED";
+                    signalScreen.classList.remove('glow-green', 'glow-red');
+                    outputWrapper.innerHTML = renderSignalLoader('ADMIN HOLD 30S');
+                }
+                return;
+            }
+
+            const activePeriod = lastP ? String(lastP) : null;
+            const isUnlocked = activePeriod && unlockedPeriod === activePeriod;
+
+            if (rem === 0 || (rem <= 6 && !isUnlocked) || (rem <= 2 && isUnlocked)) {
+                if (lastRenderedKey !== "ANALYZING") {
+                    lastRenderedKey = "ANALYZING";
+                    setHudStatus(rem === 0 ? "DRAW_PENDING_30S" : "BET_FREEZE_3S");
+                    signalScreen.classList.remove('glow-green', 'glow-red');
+                    outputWrapper.innerHTML = renderSignalLoader('ANALYZING 30S');
+                }
+            } else if (!isUnlocked) {
+                if (lastRenderedKey !== "STANDBY") {
+                    lastRenderedKey = "STANDBY";
+                    setHudStatus(rem >= 26 ? "PERIOD_OPEN_30S" : "MARKET_WARMUP");
+                    signalScreen.classList.remove('glow-green', 'glow-red');
+                    outputWrapper.innerHTML = `
+                        <div class="standby-box">
+                            <div class="radar-dot"></div>
+                            <span class="standby-txt">TAP NEXT HACK</span>
+                        </div>
+                    `;
+                }
+            } else {
+                if (!currentSignal || String(currentSignal.period) !== activePeriod) {
+                    currentSignal = { period: activePeriod, ...analyzeQuantumSignal(activePeriod) };
+                }
+                if (rem <= 5 && rem > 2) setHudStatus("CUTOFF_WARN_5S");
+
+                const renderKey = `${currentSignal.period}_${currentSignal.size}_${currentSignal.number}`;
+                if (lastRenderedKey !== renderKey) {
+                    lastRenderedKey = renderKey;
+                    const isGreen = currentSignal.color === "GREEN";
+                    signalScreen.classList.remove('glow-green', 'glow-red');
+                    signalScreen.classList.add(isGreen ? 'glow-green' : 'glow-red');
+
+                    outputWrapper.innerHTML = `
+                        <div class="output-row">
+                            <div class="signal-left-col">
+                                <span class="size-txt res-${currentSignal.size.toLowerCase()}">${currentSignal.size}</span>
+                                <span class="color-pill ${isGreen ? 'cp-green' : 'cp-red'}"><span class="cp-dot"></span>${currentSignal.color}</span>
+                            </div>
+                            <div class="ball-ring-outer">
+                                <div class="ball-ring-spin"></div>
+                                <div class="ball-ring-wrap">
+                                    <img src="${currentSignal.image}" alt="${currentSignal.size}" class="signal-ball-img" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="signal-percent-wrap">
+                            <div class="percent-top-row">
+                                <span class="percent-label">WIN PROBABILITY</span>
+                                <span class="percent-val">${currentSignal.percent}%</span>
+                            </div>
+                            <div class="percent-track">
+                                <div class="percent-fill" style="width: ${currentSignal.percent}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
         }
-    }
-</script>
+    </script>
 </body>
 </html>

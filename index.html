@@ -1,1231 +1,1973 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>HGZY 30</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HGZY iIGNICE — 30S VIP SIGNAL &amp; GAME PANEL</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Hind+Siliguri:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Hind Siliguri', 'Segoe UI', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-    <style>
-        html, body {
-            margin: 0; padding: 0; height: 100%; width: 100%;
-            overflow: hidden; background: #000;
-            font-family: 'Outfit', 'Inter', 'Segoe UI', system-ui, sans-serif;
-            user-select: none;
-        }
+/* ============================================ */
+/* GAME IFRAME SCREEN (UNCHANGED)               */
+/* ============================================ */
+.iframe-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-        .iframe-container {
-            position: absolute; inset: 0; z-index: 1;
-            overflow-y: auto; -webkit-overflow-scrolling: touch;
-        }
-        iframe { width: 100%; height: 100%; border: none; display: block; }
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
 
-        /* Visual Effects Layer */
-        .effects-layer {
-            position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden;
-        }
-        .firefly {
-            position: absolute; width: 4px; height: 4px; background: #fffb00;
-            border-radius: 50%; box-shadow: 0 0 8px #fffb00, 0 0 16px #fffb00;
-            opacity: 0; animation: flyAround 6s infinite ease-in-out;
-        }
-        @keyframes flyAround {
-            0% { transform: translate(0, 0) scale(1); opacity: 0; }
-            20% { opacity: 1; }
-            50% { transform: translate(40px, -50px) scale(1.5); opacity: 0.8; }
-            80% { opacity: 1; }
-            100% { transform: translate(80px, -100px) scale(0.8); opacity: 0; }
-        }
-        .falling-ball {
-            position: absolute; top: -20px; border-radius: 50%;
-            animation: dropBall linear infinite;
-        }
-        @keyframes dropBall {
-            0% { top: -20px; opacity: 0; transform: translateX(0); }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { top: 105vh; opacity: 0; transform: translateX(20px); }
-        }
+/* ============================================ */
+/* STRICT OFFLINE LOCK                          */
+/* ============================================ */
+body.no-internet .hgzy-float-btn,
+body.no-internet .hgzy-window,
+body.no-internet .jackpot-overlay,
+body.no-internet .falling-dot {
+  display: none !important;
+}
 
-        /* --- WIN / LOSS Banner (Top Over Game) --- */
-        .game-result-overlay {
-            position: fixed; top: 46px; left: 50%;
-            transform: translateX(-50%) translateY(-18px) scale(0.75);
-            z-index: 10050; pointer-events: none; opacity: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: flex; flex-direction: column; align-items: center; gap: 5px;
-            min-width: 235px; padding: 16px 28px; border-radius: 22px;
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            box-sizing: border-box; text-align: center;
-        }
-        .game-result-overlay.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-        .game-result-overlay.win-banner {
-            background: radial-gradient(circle at 50% 20%, rgba(0, 255, 136, 0.32), rgba(2, 34, 22, 0.95) 75%);
-            border: 2.5px solid #00ff88;
-            box-shadow: 0 0 42px rgba(0, 255, 136, 0.7), inset 0 0 22px rgba(0, 255, 136, 0.22);
-        }
-        .game-result-overlay.loss-banner {
-            background: radial-gradient(circle at 50% 20%, rgba(255, 46, 85, 0.32), rgba(45, 5, 14, 0.95) 75%);
-            border: 2.5px solid #ff2e55;
-            box-shadow: 0 0 42px rgba(255, 46, 85, 0.7), inset 0 0 22px rgba(255, 46, 85, 0.22);
-        }
-        .overlay-badge-top {
-            font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 800;
-            letter-spacing: 2px; text-transform: uppercase; padding: 3px 11px; border-radius: 99px;
-        }
-        .win-banner .overlay-badge-top { color: #022c1c; background: #00ff88; }
-        .loss-banner .overlay-badge-top { color: #fff; background: #ff2e55; }
-        .overlay-status {
-            font-family: 'Outfit', sans-serif; font-size: 46px; font-weight: 900;
-            letter-spacing: 3px; text-transform: uppercase; line-height: 1;
-        }
-        .win-banner .overlay-status {
-            background: linear-gradient(180deg, #fff 10%, #6effb8 60%, #00e676 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 14px rgba(0, 255, 136, 0.85));
-        }
-        .loss-banner .overlay-status {
-            background: linear-gradient(180deg, #fff 10%, #ff758f 60%, #ff2e55 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 14px rgba(255, 46, 85, 0.85));
-        }
-        .overlay-meta {
-            font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 800;
-            color: #f8fafc; background: rgba(0, 0, 0, 0.58); padding: 4px 14px;
-            border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.25);
-        }
+.offline-lock-pill {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(3, 28, 12, 0.96);
+  border: 1.5px solid rgba(255, 36, 66, 0.9);
+  color: #ff9aa6;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+}
 
-        /* --- Compact Cyber Signal Panel --- */
-        .box {
-            width: 192px; position: fixed; top: 62px; right: 8px; z-index: 9999;
-            cursor: grab; box-sizing: border-box; touch-action: none;
-            padding: 7px 8px 7px; color: #fff;
-            display: flex; flex-direction: column; gap: 5px;
-            filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 14px rgba(0, 245, 200, 0.3));
-        }
-        .hud-border {
-            position: absolute; inset: 0; z-index: -2;
-            background: linear-gradient(135deg, #00f5ff 0%, #00ff88 50%, #ffaa00 100%);
-            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
-        }
-        .hud-bg {
-            position: absolute; inset: 1.6px; z-index: -1;
-            background-color: #030b0f;
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(0, 245, 255, 0.16), transparent 60%),
-                radial-gradient(circle at 85% 95%, rgba(0, 255, 136, 0.14), transparent 55%),
-                linear-gradient(rgba(0, 245, 255, 0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 245, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 12px 12px, 12px 12px;
-            clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
-        }
-        .box:active { cursor: grabbing; }
+body.no-internet .offline-lock-pill {
+  display: block;
+}
 
-        /* Top Always-Running LIVE Ticker Strip */
-        .live-top-strip {
-            display: flex; align-items: center; justify-content: space-between;
-            background: linear-gradient(90deg, rgba(255, 30, 75, 0.22), rgba(0, 255, 136, 0.16));
-            border: 1px solid rgba(0, 255, 136, 0.35);
-            border-radius: 5px; padding: 2.5px 6px;
-        }
-        .live-pill {
-            display: flex; align-items: center; gap: 4px;
-            font-family: 'Outfit', sans-serif; font-size: 8.5px; font-weight: 900;
-            color: #fff; letter-spacing: 0.9px;
-        }
-        .live-red-dot {
-            width: 6px; height: 6px; border-radius: 50%;
-            background: #ff2e55; box-shadow: 0 0 8px #ff2e55;
-            animation: pulseDot 0.9s infinite;
-        }
-        .srv-badge {
-            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
-            color: #6effb8; letter-spacing: 0.4px;
-        }
+/* ============================================ */
+/* FALLING DOTS (GREEN & GOLD OVER GAME)        */
+/* ============================================ */
+.falling-dot {
+  position: fixed;
+  top: -40px;
+  border-radius: 50%;
+  z-index: 4;
+  pointer-events: none;
+  background: #00ff88;
+  box-shadow: 0 0 7px #00ff88;
+  animation: fallDown linear infinite;
+}
+@keyframes fallDown {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  8%   { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { transform: translateY(112vh) rotate(540deg); opacity: 0; }
+}
+.dot-1  { left: 5%;  width: 7px; height: 7px; animation-duration: 7.2s; animation-delay: 0.0s; }
+.dot-2  { left: 15%; width: 6px; height: 6px; background: #ffd700; box-shadow: 0 0 7px #ffd700; animation-duration: 8.6s; animation-delay: 0.8s; }
+.dot-3  { left: 26%; width: 7px; height: 7px; background: #69f0ae; box-shadow: 0 0 7px #69f0ae; animation-duration: 6.9s; animation-delay: 1.4s; }
+.dot-4  { left: 38%; width: 6px; height: 6px; animation-duration: 8.1s; animation-delay: 0.4s; }
+.dot-5  { left: 50%; width: 7px; height: 7px; background: #ffd700; box-shadow: 0 0 7px #ffd700; animation-duration: 7.5s; animation-delay: 1.9s; }
+.dot-6  { left: 62%; width: 6px; height: 6px; animation-duration: 9.0s; animation-delay: 1.1s; }
+.dot-7  { left: 74%; width: 7px; height: 7px; background: #00e676; box-shadow: 0 0 7px #00e676; animation-duration: 7.0s; animation-delay: 0.5s; }
+.dot-8  { left: 86%; width: 6px; height: 6px; background: #ffd700; box-shadow: 0 0 7px #ffd700; animation-duration: 8.4s; animation-delay: 2.2s; }
+.dot-9  { left: 94%; width: 7px; height: 7px; animation-duration: 7.7s; animation-delay: 1.6s; }
 
-        /* Header */
-        .hud-header {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 4px; padding-bottom: 4px;
-            border-bottom: 1px solid rgba(0, 245, 255, 0.25);
-        }
-        .header-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
-        .sparkle-badge {
-            width: 18px; height: 18px; border-radius: 5px;
-            border: 1px solid #00f5ff;
-            background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(0, 255, 136, 0.18));
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .hud-title {
-            font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 900;
-            letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            background: linear-gradient(90deg, #fff, #6bffec);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .wingo-tag {
-            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
-            color: #021410; background: linear-gradient(90deg, #00ff88, #00f5ff);
-            padding: 2px 5px; border-radius: 4px; letter-spacing: 0.4px; flex-shrink: 0;
-        }
+/* ============================================ */
+/* FLOATING ROUND BUTTON (TOGGLE PANEL)         */
+/* ============================================ */
+.hgzy-float-btn {
+  position: fixed;
+  top: 18px;
+  left: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  z-index: 9998;
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #074520 0%, #021a0b 75%, #010d05 100%);
+  border: 2.5px solid #00ff66;
+  color: #62ff3b;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(0, 255, 102, 0.85),
+    0 0 30px rgba(82, 255, 46, 0.45);
+  animation: hgzyBtnFloat 3.4s ease-in-out infinite;
+  will-change: transform, left, top;
+}
+@keyframes hgzyBtnFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+.hgzy-float-btn.dragging { cursor: grabbing; transform: scale(0.92); animation: none; }
+.hgzy-float-btn.hidden { display: none !important; }
+.hgzy-float-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed #52ff2e;
+  pointer-events: none;
+  animation: hgzySpin 5s linear infinite;
+}
+.hgzy-float-btn i { font-size: 20px; color: #7dff9b; line-height: 1; pointer-events: none; }
+.hgzy-float-tag {
+  font-family: 'Orbitron', monospace;
+  font-size: 7px;
+  font-weight: 900;
+  color: #ffd21f;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+  pointer-events: none;
+}
 
-        /* Login */
-        .login-part { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 4px 1px; box-sizing: border-box; }
-        .login-part input {
-            width: 100%; padding: 7px; background: rgba(0, 245, 255, 0.07);
-            border: 1px solid rgba(0, 245, 255, 0.45); border-radius: 6px;
-            color: #00ffaa; font-size: 11px; font-weight: 800; text-align: center;
-            outline: none; box-sizing: border-box; font-family: 'Inter', sans-serif; letter-spacing: 1px;
-        }
-        .login-part input::placeholder { color: rgba(150, 255, 230, 0.5); font-size: 9.5px; }
-        .login-btn {
-            width: 100%; padding: 7px; background: linear-gradient(90deg, #00e676, #00e5ff);
-            color: #021410; border: none; font-family: 'Outfit', sans-serif;
-            clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
-            font-weight: 900; cursor: pointer; font-size: 10.5px; letter-spacing: 0.9px; text-transform: uppercase;
-        }
+/* ============================================ */
+/* COMPACT FLOATING HGZY PANEL OVER THE GAME    */
+/* ============================================ */
+.hgzy-window {
+  --neon: #00ff66;
+  --neon-bright: #52ff2e;
+  --emerald: #00c853;
+  --gold: #ffd21f;
+  --red: #ff2442;
+  --violet: #b84dff;
+  --cyan: #00ffd5;
+  --bg: #020a04;
+  --fd: 'Orbitron', monospace;
+  --fm: 'JetBrains Mono', monospace;
+  --fb: 'Hind Siliguri', sans-serif;
 
-        /* App Area */
-        .app-part { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  position: fixed;
+  top: 38px;
+  left: 50%;
+  margin-left: -138px;
+  width: 276px;
+  height: 430px;
+  max-width: calc(100vw - 14px);
+  max-height: calc(100vh - 54px);
+  border-radius: 18px;
+  border: 2.5px solid #00ff66;
+  background: #020a04;
+  color: #fff;
+  font-family: var(--fb);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(0, 255, 102, 0.72), 0 12px 32px rgba(0, 0, 0, 0.88);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.hgzy-window.closed { display: none !important; }
+.hgzy-window.dragging { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.95); }
+.hgzy-window, .hgzy-window *, .hgzy-window *::before, .hgzy-window *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-        .market-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            background: linear-gradient(90deg, rgba(0, 245, 255, 0.1), rgba(0, 255, 136, 0.06));
-            border: 1px solid rgba(0, 245, 255, 0.34); border-radius: 6px;
-            padding: 4px 6px; font-family: 'Outfit', 'Inter', sans-serif;
-        }
-        .mkt-id-wrap { display: flex; align-items: baseline; gap: 3px; font-size: 8px; font-weight: 800; color: #94a3b8; }
-        .id-short {
-            font-family: 'Outfit', sans-serif; color: #fff; font-weight: 900;
-            font-size: 13.5px; letter-spacing: 0.5px;
-            text-shadow: 0 0 8px rgba(0, 245, 255, 0.65);
-        }
-        .time-rem-wrap { display: flex; align-items: center; gap: 3px; font-size: 8px; font-weight: 800; color: #cbd5e1; }
-        .timer-badge {
-            font-family: 'Outfit', sans-serif;
-            background: rgba(255, 234, 0, 0.16); border: 1px solid rgba(255, 234, 0, 0.65);
-            color: #ffea00; padding: 1px 5px; border-radius: 4px;
-            font-size: 11.5px; font-weight: 900; min-width: 24px; text-align: center;
-        }
-        .timer-badge.urgent {
-            background: rgba(255, 46, 85, 0.25); border-color: #ff2e55;
-            color: #ff6b81; animation: blink 0.55s infinite;
-        }
+.hgzy-drag-bar {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 8px;
+  background: linear-gradient(90deg, #042912 0%, #07451f 50%, #042912 100%);
+  border-bottom: 1.5px solid rgba(0, 255, 102, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  touch-action: none;
+  z-index: 30;
+}
+.hgzy-drag-bar:active { cursor: grabbing; }
+.hgzy-drag-title {
+  font-family: var(--fd);
+  font-size: 9px;
+  font-weight: 900;
+  color: #62ff3b;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hgzy-drag-close {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid #ff2442;
+  background: rgba(140, 0, 24, 0.85);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hgzy-drag-close:active { transform: scale(0.9); }
 
-        .hud-middle { display: flex; align-items: stretch; gap: 5px; width: 100%; }
+.hgzy-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #010903;
+}
 
-        /* L-I-V-E Rail */
-        .live-rail {
-            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            padding: 4px 0; position: relative; width: 13px; flex-shrink: 0;
-        }
-        .live-rail::before {
-            content: ""; position: absolute; top: 8px; bottom: 8px; left: 50%;
-            transform: translateX(-50%); width: 1.5px;
-            background: linear-gradient(180deg, #00e676, #00e5ff); opacity: 0.65;
-        }
-        .live-node {
-            width: 13px; height: 13px; border-radius: 50%; background: #00e676; color: #021a12;
-            font-family: 'Inter', sans-serif; font-size: 7px; font-weight: 900;
-            display: flex; align-items: center; justify-content: center; z-index: 1;
-            box-shadow: 0 0 5px rgba(0, 230, 118, 0.75);
-        }
-        .live-node.active-e {
-            background: #18ffff; color: #021a1a;
-            box-shadow: 0 0 9px rgba(24, 255, 255, 0.95);
-            animation: pulseNode 1.4s infinite;
-        }
-        @keyframes pulseNode { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+/* CLEAR & VISIBLE FALLING LETTER CODE MATRIX RAIN */
+#matrixCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0.92;
+  pointer-events: none;
+}
 
-        /* --- Borderless Signal Screen with Crisp Green English Letters + Numbers Rain --- */
-        .signal-screen {
-            flex: 1; min-width: 0; position: relative;
-            background: #01090b;
-            border: none;
-            border-radius: 9px; padding: 6px 6px 7px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            min-height: 106px; box-sizing: border-box;
-            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.95);
-            overflow: hidden;
-        }
-        .signal-matrix-canvas {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0; opacity: 0.92;
-        }
-        .signal-screen.glow-green { box-shadow: inset 0 0 22px rgba(0, 255, 136, 0.22); }
-        .signal-screen.glow-red { box-shadow: inset 0 0 22px rgba(255, 46, 85, 0.22); }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.06); } }
+@keyframes hgzySpin { to { transform: rotate(360deg); } }
+@keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        .signal-sublabel {
-            position: relative; z-index: 2;
-            font-family: 'Inter', sans-serif; font-size: 7px; font-weight: 900;
-            letter-spacing: 1.3px; color: #c8fff0;
-            text-shadow: 0 1px 4px #000, 0 0 8px #000;
-            text-transform: uppercase; margin-bottom: 4px;
-        }
+/* LOGIN VIEW */
+.hgzy-window .pass-overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 25%, rgba(0, 255, 102, 0.16) 0%, transparent 55%), rgba(1, 10, 4, 0.68); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; padding: 10px; overflow-y: auto; }
+.hgzy-window .pass-overlay.show { opacity: 1; pointer-events: auto; }
+.hgzy-window .pass-card { width: 100%; padding: 12px 11px 10px; border-radius: 16px; background: linear-gradient(165deg, rgba(4, 42, 19, 0.84) 0%, rgba(2, 22, 10, 0.86) 55%, rgba(1, 12, 5, 0.9) 100%); border: 1.5px solid #00ff66; box-shadow: 0 0 24px rgba(0, 255, 102, 0.35), inset 0 0 18px rgba(0, 255, 102, 0.12); text-align: center; position: relative; overflow: hidden; }
+.hgzy-window .pass-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #52ff2e, #00ff66, transparent); }
+.hgzy-window .lgn-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-family: var(--fm); font-size: 8.5px; font-weight: 800; }
+.hgzy-window .lgn-status-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 20px; background: rgba(0, 255, 102, 0.15); border: 1px solid rgba(0, 255, 102, 0.5); color: #62ff3b; }
+.hgzy-window .lgn-dot { width: 5px; height: 5px; border-radius: 50%; background: #00ff66; box-shadow: 0 0 6px #00ff66; animation: pulse 1.2s infinite; }
+.hgzy-window .lgn-clock { color: #9effc4; letter-spacing: 1px; }
+.hgzy-window .lgn-logo-wrap { position: relative; width: 52px; height: 52px; margin: 2px auto 6px; display: flex; align-items: center; justify-content: center; }
+.hgzy-window .lgn-ring-outer { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed #00ff66; animation: hgzySpin 9s linear infinite; }
+.hgzy-window .lgn-icon { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #52ff2e; background: radial-gradient(circle, rgba(0, 255, 102, 0.3), rgba(0, 38, 15, 0.95)); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #7dff9b; }
+.hgzy-window .lgn-badge-chk { position: absolute; bottom: 0; right: 0; width: 15px; height: 15px; border-radius: 50%; background: #52ff2e; color: #002109; font-size: 8px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 1.5px solid #02180b; }
+.hgzy-window .lgn-title { font-family: var(--fd); font-size: 15px; font-weight: 900; letter-spacing: 1.4px; color: #fff; text-shadow: 0 0 12px rgba(0, 255, 102, 0.85); }
+.hgzy-window .lgn-sub { font-family: var(--fm); font-size: 7.5px; font-weight: 800; color: #7dffb3; margin: 2px 0 8px; letter-spacing: 0.8px; }
+.hgzy-window .lgn-logos-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 7px; }
+.hgzy-window .lgn-mini-logo { background: rgba(0, 255, 102, 0.08); border: 1px solid rgba(0, 255, 102, 0.38); border-radius: 8px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hgzy-window .lgn-mini-logo i { font-size: 10px; color: #52ff2e; }
+.hgzy-window .lgn-mini-logo span { font-family: var(--fm); font-size: 6.5px; font-weight: 800; color: #c8ffdc; }
+.hgzy-window .lgn-server-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+.hgzy-window .lgn-srv-btn { padding: 4px 2px; border-radius: 7px; background: rgba(0, 32, 14, 0.8); border: 1px solid rgba(0, 255, 102, 0.32); color: #96e6b3; font-family: var(--fm); font-size: 7.5px; font-weight: 800; cursor: pointer; }
+.hgzy-window .lgn-srv-btn.active { background: rgba(0, 255, 102, 0.24); border-color: #52ff2e; color: #fff; }
+.hgzy-window .lgn-input-wrap { position: relative; margin-bottom: 8px; }
+.hgzy-window .lgn-input { width: 100%; padding: 8px 30px 8px 10px; background: rgba(0, 24, 10, 0.88); border: 1.5px solid #00ff66; border-radius: 10px; color: #fff; font-family: var(--fm); font-size: 13px; font-weight: 800; text-align: center; letter-spacing: 3px; outline: none; user-select: text; -webkit-user-select: text; }
+.hgzy-window .lgn-input::placeholder { color: rgba(150, 255, 190, 0.55); letter-spacing: 1px; font-size: 10px; }
+.hgzy-window .pass-toggle { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #6effa5; cursor: pointer; font-size: 12px; }
+.hgzy-window .lgn-btn { width: 100%; padding: 8px; border: 1.5px solid #8cffb3; border-radius: 10px; background: linear-gradient(135deg, #52ff2e, #00b84d); color: #002109; font-family: var(--fd); font-weight: 900; font-size: 10.5px; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 0 18px rgba(0, 255, 102, 0.45); }
+.hgzy-window .lgn-err { color: #ff7b89; font-size: 9.5px; font-weight: 700; min-height: 13px; margin-top: 5px; }
+.hgzy-window .lgn-foot-opts { display: flex; justify-content: space-between; align-items: center; font-family: var(--fm); font-size: 7.5px; color: #8be8ae; border-top: 1px dashed rgba(0, 255, 102, 0.28); padding-top: 6px; margin-top: 4px; }
 
-        #predictionOutput {
-            position: relative; z-index: 2; flex: 1; width: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-        }
+/* BOOT SEQUENCE */
+.hgzy-window .boot-overlay { position: absolute; inset: 0; z-index: 22; background: rgba(1, 6, 2, 0.85); color: #00ff66; display: none; flex-direction: column; justify-content: space-between; padding: 14px 12px 16px; font-family: var(--fm); }
+.hgzy-window .boot-overlay.show { display: flex; }
+.hgzy-window .boot-lines { font-size: 9.5px; line-height: 1.6; color: #00ff66; }
+.hgzy-window .boot-lines div { opacity: 0; animation: fadeLine 0.2s forwards; }
+@keyframes fadeLine { to { opacity: 1; } }
+.hgzy-window .boot-center { text-align: center; margin: auto 0; }
+.hgzy-window .boot-big { font-family: var(--fd); font-size: 17px; font-weight: 900; letter-spacing: 2px; color: #00ff66; }
+.hgzy-window .boot-sub { font-size: 8.5px; color: #7dffb3; letter-spacing: 1px; margin-top: 4px; }
+.hgzy-window .boot-bar-wrap { width: 100%; height: 5px; background: rgba(0,255,102,0.15); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+.hgzy-window .boot-bar-fill { width: 0%; height: 100%; background: #00ff66; transition: width 0.25s linear; }
 
-        /* Borderless Side-by-Side Signal Row: BIG/SMALL + Ring Ball */
-        .output-row {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 6px; width: 100%; padding: 2px 3px; box-sizing: border-box;
-            background: transparent; border: none;
-            animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+/* TERMINAL MAIN WRAPPER — SEMI-TRANSPARENT SO FALLING MATRIX CODES SHOW CLEARLY */
+.hgzy-window .panel-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 0%, rgba(0, 65, 25, 0.28), rgba(1, 10, 4, 0.56) 72%);
+}
+.hgzy-window .panel-wrap.vis { display: flex; }
 
-        .signal-left-col {
-            display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
-            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.95));
-        }
-        .size-txt {
-            font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900;
-            text-transform: uppercase; line-height: 0.95; letter-spacing: 0.3px;
-            -webkit-text-stroke: 0.8px rgba(255, 255, 255, 0.4);
-        }
-        .res-small {
-            background: linear-gradient(180deg, #fff 10%, #7affc2 55%, #00e5ff 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .res-big {
-            font-size: 27px;
-            background: linear-gradient(180deg, #fff 10%, #ffe066 55%, #ff8c00 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
+.hgzy-window .term-header { flex-shrink: 0; background: rgba(2, 20, 9, 0.84); border-bottom: 1px solid rgba(0, 255, 102, 0.42); padding: 4px 7px; }
+.hgzy-window .term-top-row { display: flex; justify-content: space-between; align-items: center; font-family: var(--fm); font-size: 8.5px; font-weight: 800; color: #fff; }
+.hgzy-window .term-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--neon); }
+.hgzy-window .term-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); animation: pulse 1.2s infinite; }
+.hgzy-window .term-dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.hgzy-window .news-ticker-box { margin-top: 3px; display: flex; align-items: center; gap: 5px; background: rgba(0, 255, 102, 0.1); border: 1px solid rgba(0, 255, 102, 0.35); border-radius: 6px; padding: 2px 5px; overflow: hidden; }
+.hgzy-window .news-tag { flex-shrink: 0; font-family: var(--fd); font-size: 7px; font-weight: 900; background: #00ff66; color: #002109; padding: 1px 4px; border-radius: 4px; }
+.hgzy-window .news-marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; }
+.hgzy-window .news-marquee { display: inline-block; font-family: var(--fm); font-size: 8px; font-weight: 700; color: #9effc4; padding-left: 100%; animation: tickerMove 18s linear infinite; }
+@keyframes tickerMove { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-        .color-pill {
-            font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 900;
-            letter-spacing: 0.6px; padding: 2px 7px; border-radius: 99px;
-            text-transform: uppercase; display: inline-flex; align-items: center; gap: 3.5px;
-            border: none;
-        }
-        .color-pill.cp-green { background: rgba(2, 24, 14, 0.85); color: #4ade80; }
-        .color-pill.cp-red { background: rgba(34, 4, 12, 0.85); color: #ff6b81; }
-        .cp-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+.hgzy-window .top-result-banner { display: none; margin: 4px 7px 0; padding: 5px 8px; border-radius: 10px; text-align: center; flex-shrink: 0; animation: popIn 0.3s ease; }
+.hgzy-window .top-result-banner.show { display: block; }
+.hgzy-window .top-result-banner.win { background: linear-gradient(135deg, rgba(0, 255, 102, 0.34), rgba(0, 145, 58, 0.24)); border: 1.5px solid var(--neon); }
+.hgzy-window .top-result-banner.loss { background: linear-gradient(135deg, rgba(255, 30, 56, 0.35), rgba(145, 0, 20, 0.25)); border: 1.5px solid var(--red); }
+.hgzy-window .trb-big { font-family: var(--fd); font-weight: 900; font-size: 16px; letter-spacing: 3px; line-height: 1.05; }
+.hgzy-window .top-result-banner.win .trb-big { color: #00ff66; }
+.hgzy-window .top-result-banner.loss .trb-big { color: #ff3b52; }
+.hgzy-window .trb-sub { font-family: var(--fm); font-size: 8.5px; font-weight: 800; color: #fff; margin-top: 1px; }
 
-        /* Spinning Ring Ball */
-        .ball-ring-outer {
-            position: relative; width: 40px; height: 40px;
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.95));
-        }
-        .ball-ring-spin {
-            position: absolute; inset: 0; border-radius: 50%;
-            border: 1.8px dashed rgba(0, 245, 255, 0.95);
-            animation: spinSlow 5s linear infinite;
-        }
-        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .ball-ring-wrap {
-            width: 32px; height: 32px; border-radius: 50%; padding: 1.5px;
-            background: linear-gradient(135deg, #00ff88, #00e5ff);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .signal-ball-img { width: 29px; height: 29px; object-fit: contain; border-radius: 50%; background: #02120e; }
+/* FULL PANEL SCROLL CONTAINER */
+.hgzy-window .panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 7px 14px;
+  gap: 6px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
 
-        /* Borderless Signal Percentage Below Signal */
-        .signal-percent-wrap {
-            width: 100%; background: rgba(2, 12, 14, 0.72);
-            border: none; border-radius: 6px; padding: 3px 6px; box-sizing: border-box;
-            display: flex; flex-direction: column; gap: 2.5px;
-        }
-        .percent-top-row {
-            display: flex; align-items: center; justify-content: space-between;
-            font-family: 'Outfit', 'Inter', sans-serif; font-size: 8px; font-weight: 900;
-            text-shadow: 0 1px 4px #000;
-        }
-        .percent-label { color: #bbf7d0; letter-spacing: 0.4px; }
-        .percent-val { color: #00ff88; font-size: 10px; font-weight: 900; }
-        .percent-track { width: 100%; height: 3.5px; background: rgba(0, 255, 136, 0.2); border-radius: 99px; overflow: hidden; }
-        .percent-fill { height: 100%; background: linear-gradient(90deg, #00ff88, #00e5ff); border-radius: 99px; }
+.hgzy-window .brand-hero { display: flex; align-items: center; justify-content: space-between; background: rgba(4, 28, 14, 0.68); border: 1px solid rgba(0, 255, 102, 0.45); border-radius: 11px; padding: 5px 8px; flex-shrink: 0; }
+.hgzy-window .brand-left { display: flex; align-items: center; gap: 6px; }
+.hgzy-window .brand-avatar { position: relative; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, #004d1f 0%, #02160a 100%); border: 1.5px solid #4dff29; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hgzy-window .brand-avatar i.fa-user-secret { font-size: 13px; color: #7dff8a; }
+.hgzy-window .brand-check { position: absolute; bottom: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #52ff2e; color: #001a06; font-size: 6px; display: flex; align-items: center; justify-content: center; border: 1px solid #020804; font-weight: 900; }
+.hgzy-window .brand-name { font-family: var(--fd); font-size: 10px; font-weight: 900; color: #62ff3b; }
+.hgzy-window .brand-sub { font-family: var(--fm); font-size: 6.5px; font-weight: 700; color: #a7e6b8; }
+.hgzy-window .brand-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.hgzy-window .next-pill { font-family: var(--fm); font-size: 8px; font-weight: 800; background: linear-gradient(135deg, #52ff2e, #00c853); color: #001c07; padding: 2px 6px; border-radius: 20px; }
+.hgzy-window .vpn-mini-pill { font-family: var(--fm); font-size: 7.5px; font-weight: 800; padding: 2px 6px; border-radius: 20px; cursor: pointer; border: 1px solid var(--red); background: rgba(255, 30, 56, 0.2); color: #ff8593; }
+.hgzy-window .vpn-mini-pill.on { border-color: var(--neon); background: rgba(0, 255, 102, 0.18); color: var(--neon); }
 
-        /* Borderless Standby */
-        .standby-box {
-            display: flex; flex-direction: column; align-items: center; gap: 5px;
-            background: rgba(1, 9, 11, 0.55); padding: 7px 10px; border-radius: 8px;
-        }
-        .radar-dot {
-            width: 14px; height: 14px; border-radius: 50%;
-            border: 1.8px solid #00f5ff; box-shadow: 0 0 10px #00f5ff;
-            position: relative; animation: pulseNode 1.4s infinite;
-        }
-        .radar-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #00ff88; }
-        .standby-txt {
-            font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 900;
-            color: #d1ffef; letter-spacing: 0.7px; text-shadow: 0 1px 4px #000;
-        }
+.hgzy-window .game-logos-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; flex-shrink: 0; }
+.hgzy-window .g-logo-chip { background: rgba(5, 32, 16, 0.68); border: 1px solid rgba(0, 255, 102, 0.35); border-radius: 8px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
+.hgzy-window .g-logo-chip.active { background: rgba(0, 255, 102, 0.22); border-color: #52ff2e; }
+.hgzy-window .g-logo-chip i { font-size: 9px; color: #52ff2e; }
+.hgzy-window .g-logo-chip span { font-family: var(--fm); font-size: 5.8px; font-weight: 800; color: #d5ffdf; text-align: center; }
 
-        /* --- UPGRADED LUXURY TRIPLE-ARC QUANTUM LOADER (Borderless) --- */
-        .cyber-loader-wrap {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 6px; width: 96%; background: rgba(1, 10, 12, 0.62);
-            padding: 7px 5px; border-radius: 8px; border: none;
-        }
-        .quantum-orbit {
-            position: relative; width: 38px; height: 38px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .q-arc {
-            position: absolute; border-radius: 50%; border: 2px solid transparent;
-        }
-        .q-arc-1 {
-            inset: 0; border-top-color: #00f5ff; border-right-color: #00ff88;
-            animation: spinSlow 0.9s linear infinite;
-            filter: drop-shadow(0 0 5px #00f5ff);
-        }
-        .q-arc-2 {
-            inset: 5px; border-bottom-color: #ffaa00; border-left-color: #00f5ff;
-            animation: spinReverse 0.7s linear infinite;
-        }
-        .q-arc-3 {
-            inset: 10px; border-top-color: #00ff88;
-            animation: spinSlow 0.55s linear infinite;
-        }
-        @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-        .loader-sec-num {
-            font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900;
-            color: #fff; text-shadow: 0 0 8px #00f5ff; z-index: 2;
-        }
-        .loader-text {
-            font-family: 'Outfit', sans-serif; font-size: 8.5px; font-weight: 900;
-            color: #e6fff8; letter-spacing: 0.8px; text-transform: uppercase;
-            text-shadow: 0 1px 4px #000;
-        }
-        .loader-scan-track {
-            width: 88%; height: 4px; background: rgba(0, 245, 255, 0.18);
-            border-radius: 99px; overflow: hidden; position: relative;
-        }
-        .loader-scan-bar {
-            position: absolute; top: 0; left: -45%; width: 45%; height: 100%;
-            background: linear-gradient(90deg, transparent, #00ff88, #00f5ff, transparent);
-            animation: scanSweep 0.85s ease-in-out infinite;
-        }
-        .loader-fill-5s {
-            height: 100%; width: 0%;
-            background: linear-gradient(90deg, #00ff88, #00f5ff, #ffaa00);
-            border-radius: 99px;
-            box-shadow: 0 0 8px #00ff88;
-            animation: fill5s 5s linear forwards;
-        }
-        @keyframes fill5s { 0% { width: 0%; } 100% { width: 100%; } }
-        @keyframes scanSweep { 0% { left: -45%; } 100% { left: 105%; } }
-        @keyframes blink { 50% { opacity: 0.3; } }
+.hgzy-window .market-timer-card { flex-shrink: 0; background: linear-gradient(135deg, rgba(5, 32, 16, 0.7), rgba(3, 18, 9, 0.72)); border: 1px solid rgba(0, 255, 102, 0.5); border-radius: 10px; padding: 5px 8px; }
+.hgzy-window .mt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hgzy-window .mt-label { font-family: var(--fd); font-size: 7px; font-weight: 800; color: var(--neon); display: flex; align-items: center; gap: 3px; }
+.hgzy-window .mt-time { font-family: var(--fd); font-size: 16px; font-weight: 900; color: #fff; letter-spacing: 1px; line-height: 1.1; margin-top: 1px; }
+.hgzy-window .mt-time.urgent { color: #ff334b; animation: pulse 0.8s infinite; }
+.hgzy-window .mt-short-box { display: flex; flex-direction: column; align-items: flex-end; }
+.hgzy-window .mt-short-lbl { font-family: var(--fm); font-size: 6.5px; font-weight: 700; color: #a3d9b8; margin-bottom: 2px; }
+.hgzy-window .short-balls-row { display: flex; align-items: center; gap: 3px; }
+.hgzy-window .sb-chip { width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--fm); font-size: 8.5px; font-weight: 800; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+.hgzy-window .sb-chip.g { background: linear-gradient(135deg, #00c853, #006b2b); border-color: #69f0ae; }
+.hgzy-window .sb-chip.r { background: linear-gradient(135deg, #ff2a40, #8f0012); border-color: #ff8a96; }
+.hgzy-window .sb-chip.v0 { background: linear-gradient(135deg, #ff2a40 50%, #9b27b0 50%); border-color: #e082ff; }
+.hgzy-window .sb-chip.v5 { background: linear-gradient(135deg, #00c853 50%, #9b27b0 50%); border-color: #e082ff; }
+.hgzy-window .mt-progress-track { width: 100%; height: 4px; border-radius: 10px; background: rgba(255,255,255,0.1); margin-top: 4px; overflow: hidden; }
+.hgzy-window .mt-progress-fill { height: 100%; width: 100%; border-radius: 10px; background: linear-gradient(90deg, #00c853, #52ff2e); transition: width 0.35s linear; }
+.hgzy-window .mt-progress-fill.urgent { background: linear-gradient(90deg, #ff1e38, #ff7b00); }
 
-        /* NEXT HACK Button */
-        .next-hack-btn {
-            position: relative; overflow: hidden; width: 100%; height: 29px;
-            background: linear-gradient(90deg, #00e676 0%, #00e5ff 100%);
-            border: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-            color: #021a14; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900;
-            letter-spacing: 0.9px; text-transform: uppercase; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 5px;
-            box-shadow: 0 0 10px rgba(0, 230, 118, 0.38);
-        }
-        .next-hack-btn::after {
-            content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-            transform: skewX(-25deg); animation: btnShine 3.2s infinite;
-        }
-        @keyframes btnShine { 0%, 60% { left: -80%; } 100% { left: 140%; } }
-        .next-hack-btn:active { transform: scale(0.96); }
+.hgzy-window .tab-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; flex-shrink: 0; background: rgba(3, 22, 10, 0.74); border: 1px solid rgba(82, 255, 46, 0.55); border-radius: 50px; padding: 3px; }
+.hgzy-window .tab-btn { padding: 5px 4px; border-radius: 40px; border: none; background: transparent; color: #9ae0a8; font-family: var(--fb); font-weight: 700; font-size: 9px; display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+.hgzy-window .tab-btn.active { background: linear-gradient(135deg, #62ff3b, #28c70e); color: #001a05; font-weight: 800; }
+.hgzy-window .tab-dot-alert { width: 5px; height: 5px; border-radius: 50%; background: var(--red); display: inline-block; }
+.hgzy-window .tab-dot-alert.ok { background: #00ff66; }
 
-        .timer-bar-bg { width: 100%; height: 2.5px; background: rgba(0, 255, 136, 0.14); border-radius: 99px; overflow: hidden; }
-        .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00ff88, #00e5ff); transition: width 0.4s linear; }
+.hgzy-window .dashboard-panel { flex: 1 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.hgzy-window .dashboard-panel.hide { display: none; }
+.hgzy-window .vpn-gate-lock { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 10px; border-radius: 14px; background: linear-gradient(165deg, rgba(6, 36, 18, 0.74), rgba(2, 16, 8, 0.78)); border: 1.5px dashed rgba(0, 255, 102, 0.6); }
+.hgzy-window .vpn-gate-lock.hide { display: none; }
+.hgzy-window .vg-shield { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 36, 66, 0.24), rgba(40, 0, 8, 0.85)); border: 2px solid var(--red); color: #ff5c72; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 8px; }
+.hgzy-window .vg-title { font-family: var(--fd); font-size: 11px; font-weight: 900; color: #ff6b7d; margin-bottom: 5px; }
+.hgzy-window .vg-desc { font-size: 10px; color: #d5f5e1; line-height: 1.45; margin-bottom: 8px; }
+.hgzy-window .vg-pill { font-family: var(--fm); font-size: 8.5px; font-weight: 800; color: var(--gold); background: rgba(255, 210, 31, 0.12); border: 1px solid rgba(255, 210, 31, 0.4); padding: 3px 8px; border-radius: 20px; margin-bottom: 10px; }
+.hgzy-window .vg-btn { width: 100%; padding: 8px 10px; border-radius: 10px; background: linear-gradient(135deg, #52ff2e, #00c853); border: none; color: #002109; font-family: var(--fd); font-weight: 900; font-size: 9px; cursor: pointer; }
+.hgzy-window .signal-main-wrapper { display: none; flex-direction: column; gap: 6px; flex: 1; }
+.hgzy-window .signal-main-wrapper.unlocked { display: flex; }
 
-        /* Footer */
-        .hud-footer {
-            display: flex; align-items: center; justify-content: space-between;
-            padding-top: 4px; border-top: 1px solid rgba(0, 245, 255, 0.25);
-            font-family: 'Inter', sans-serif; font-size: 7.2px; font-weight: 800;
-        }
-        .core-status { display: flex; align-items: center; gap: 4px; color: #c8fff0; }
-        .vpn-dot {
-            width: 5.5px; height: 5.5px; background: #00ff88; border-radius: 50%;
-            box-shadow: 0 0 8px #00ff88; animation: pulseDot 1.4s infinite;
-        }
-        @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
-        .footer-metrics { display: flex; align-items: center; gap: 4px; color: #18ffff; }
-        .mkt-pill { color: #6effb8; opacity: 0.95; }
-        .hidden { display: none !important; }
-    </style>
+.hgzy-window .sig-quick-opts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.hgzy-window .sq-btn { padding: 4px 1px; border-radius: 7px; background: rgba(5, 35, 17, 0.72); border: 1px solid rgba(0, 255, 102, 0.35); color: #9effc4; font-family: var(--fm); font-size: 6px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.hgzy-window .sq-btn.on { background: rgba(0, 255, 102, 0.24); border-color: #52ff2e; color: #fff; }
+
+.hgzy-window .bouncing-code-box { display: flex; align-items: center; justify-content: space-between; gap: 5px; background: rgba(4, 34, 16, 0.62); border: 1px solid rgba(82, 255, 46, 0.48); border-radius: 10px; padding: 4px 6px; overflow: hidden; min-height: 28px; }
+.hgzy-window .bouncing-code-box.hide { display: none; }
+.hgzy-window .bc-tag { flex-shrink: 0; font-family: var(--fd); font-size: 6.5px; font-weight: 900; background: linear-gradient(135deg, #52ff2e, #00c853); color: #002109; padding: 2px 4px; border-radius: 5px; }
+.hgzy-window .bc-stage { flex: 1; height: 20px; overflow: hidden; display: flex; align-items: center; }
+.hgzy-window .bc-track { display: flex; align-items: center; gap: 7px; white-space: nowrap; animation: codeGlide 7s linear infinite; }
+@keyframes codeGlide { 0% { transform: translateX(0%); } 50% { transform: translateX(-35%); } 100% { transform: translateX(0%); } }
+.hgzy-window .bc-char { display: inline-flex; align-items: center; justify-content: center; font-family: var(--fm); font-size: 10px; font-weight: 900; color: #52ff2e; animation: jumpLetter 0.9s ease-in-out infinite; }
+.hgzy-window .bc-char:nth-child(even) { color: #00ffd5; animation-duration: 0.72s; }
+.hgzy-window .bc-char:nth-child(3n) { color: #ffd21f; animation-duration: 1.05s; }
+@keyframes jumpLetter { 0%, 100% { transform: translateY(3px) scale(0.95); } 50% { transform: translateY(-3px) scale(1.15); } }
+
+.hgzy-window .letter-fx-box { display: flex; align-items: center; justify-content: space-between; gap: 5px; background: rgba(4, 34, 16, 0.62); border: 1px solid rgba(0, 255, 213, 0.48); border-radius: 10px; padding: 4px 6px; overflow: hidden; min-height: 28px; }
+.hgzy-window .letter-fx-box.hide { display: none; }
+.hgzy-window .lf-tag { flex-shrink: 0; font-family: var(--fd); font-size: 6.5px; font-weight: 900; background: linear-gradient(135deg, #00ffd5, #00c853); color: #002109; padding: 2px 4px; border-radius: 5px; }
+.hgzy-window .lf-stage { flex: 1; height: 20px; overflow: hidden; display: flex; align-items: center; }
+.hgzy-window .lf-track { display: flex; align-items: center; gap: 8px; white-space: nowrap; animation: lfGlide 6s ease-in-out infinite; }
+@keyframes lfGlide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-20%); } }
+.hgzy-window .lf-char { display: inline-flex; align-items: center; justify-content: center; font-family: var(--fm); font-size: 10.5px; font-weight: 900; color: #00ffd5; animation: lfJump 0.8s ease-in-out infinite; }
+.hgzy-window .lf-char:nth-child(2n) { color: #ffd21f; animation-delay: 0.15s; animation-duration: 0.65s; }
+.hgzy-window .lf-char:nth-child(3n) { color: #b84dff; animation-delay: 0.3s; animation-duration: 0.95s; }
+@keyframes lfJump { 0%, 100% { transform: translateY(3px) scale(0.92); } 50% { transform: translateY(-4px) scale(1.15); } }
+
+.hgzy-window .period-input-box { display: flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(6, 38, 19, 0.7); border: 1.5px solid #4dff29; border-radius: 10px; padding: 5px 7px 5px 9px; }
+.hgzy-window .period-input-box i.p-ico { font-size: 12px; color: #b7ffaa; }
+.hgzy-window .period-input-wrap { flex: 1; min-width: 0; border-bottom: 1px solid #4dff29; padding-bottom: 1px; }
+.hgzy-window .period-input { width: 100%; background: transparent; border: none; color: #62ff3b; font-family: var(--fm); font-size: 14px; font-weight: 800; letter-spacing: 3px; outline: none; user-select: text; -webkit-user-select: text; }
+.hgzy-window .period-input::placeholder { font-size: 9px; letter-spacing: 0.3px; color: rgba(255,255,255,0.55); font-weight: 600; }
+.hgzy-window .auto-fill-btn { flex-shrink: 0; border: 1px solid #52ff2e; background: rgba(82, 255, 46, 0.2); color: #62ff3b; font-family: var(--fd); font-size: 8px; font-weight: 800; padding: 5px 7px; border-radius: 7px; cursor: pointer; }
+
+.hgzy-window .timing-wrap { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; background: rgba(5, 32, 16, 0.66); border: 1px solid rgba(0, 255, 102, 0.35); border-radius: 10px; padding: 5px 8px; }
+.hgzy-window .timing-top { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; font-weight: 700; color: #fff; }
+.hgzy-window .wait-badge { font-family: var(--fm); font-size: 9px; font-weight: 800; color: #62ff3b; }
+.hgzy-window .timing-checks { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hgzy-window .timing-opt { display: flex; align-items: center; gap: 4px; font-family: var(--fd); font-size: 9px; font-weight: 900; color: #62ff3b; }
+.hgzy-window .t-check { width: 13px; height: 13px; border-radius: 3px; background: #52ff2e; color: #001a05; font-size: 7.5px; display: flex; align-items: center; justify-content: center; }
+.hgzy-window .trend-dots-row { display: flex; align-items: center; gap: 3px; }
+.hgzy-window .tr-dot { width: 14px; height: 14px; border-radius: 50%; font-family: var(--fm); font-size: 7.5px; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; }
+.hgzy-window .tr-dot.b { background: linear-gradient(135deg, #ff2a40, #a30016); }
+.hgzy-window .tr-dot.s { background: linear-gradient(135deg, #00e676, #008a42); }
+
+/* ============================================ */
+/* PHOTO-MATCHED SIGNAL STAGE (SMALL/BIG + RING)*/
+/* ============================================ */
+.hgzy-window .signal-stage {
+  flex: 1;
+  min-height: 132px;
+  width: 100%;
+  background: radial-gradient(circle at 50% 48%, rgba(0, 46, 30, 0.72) 0%, rgba(1, 20, 12, 0.65) 70%, rgba(1, 12, 6, 0.55) 100%);
+  border: 1px solid rgba(0, 255, 195, 0.32);
+  border-radius: 14px;
+  padding: 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.hgzy-window .sig-scan-line { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(0, 255, 213, 0.6), transparent); animation: scanMove 3s linear infinite; pointer-events: none; }
+@keyframes scanMove { 0% { top: 8%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+.hgzy-window .sig-stage-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-family: var(--fm); font-size: 7.5px; font-weight: 800; color: #9effc4; z-index: 2; }
+.hgzy-window .sig-state-badge { background: rgba(0, 255, 213, 0.18); color: #8fffe9; padding: 1px 6px; border-radius: 20px; font-size: 7px; border: 1px solid rgba(0, 255, 213, 0.45); }
+.hgzy-window .sig-middle-shell { width: 100%; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; z-index: 2; }
+.hgzy-window .sig-side-rail { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.hgzy-window .side-chip { width: 28px; padding: 4px 1px; border-radius: 30px; background: rgba(0, 255, 102, 0.14); text-align: center; cursor: pointer; }
+.hgzy-window .side-chip i { font-size: 9px; color: #62ff3b; display: block; margin-bottom: 1px; }
+.hgzy-window .side-chip span { font-family: var(--fm); font-size: 5.5px; font-weight: 800; color: #d5ffdf; display: block; }
+.hgzy-window .sig-center-core { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hgzy-window .sig-idle { text-align: center; color: #e6fff0; font-size: 9px; font-weight: 600; line-height: 1.4; padding: 4px 2px; }
+.hgzy-window .sig-idle i { font-size: 20px; color: #52ff2e; margin-bottom: 3px; display: block; }
+.hgzy-window .sig-loading { display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
+.hgzy-window .ld-ring { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(0, 255, 213, 0.22); border-top-color: #00ffd5; animation: hgzySpin 0.65s linear infinite; }
+.hgzy-window .ld-txt { font-family: var(--fm); font-size: 8px; font-weight: 800; color: #9effc4; }
+
+.hgzy-window .sig-result { display: none; width: 100%; flex-direction: column; align-items: center; gap: 5px; }
+.hgzy-window .sig-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 2px 4px;
+}
+
+/* PHOTO-STYLE BIG/SMALL TEXT ON LEFT */
+.hgzy-window .size-color-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+}
+.hgzy-window .size-pill {
+  font-family: 'Arial Black', 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: 1px;
+  line-height: 1;
+  text-transform: uppercase;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  animation: popIn 0.35s ease;
+}
+.hgzy-window .size-pill.small {
+  background: linear-gradient(90deg, #ffffff 0%, #c8fff4 45%, #2bffdc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(0, 255, 213, 0.65));
+}
+.hgzy-window .size-pill.big {
+  background: linear-gradient(90deg, #fff6d6 0%, #ffd21f 48%, #ff4d6d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 196, 0, 0.65));
+}
+
+.hgzy-window .color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--fm);
+  font-size: 7.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+.hgzy-window .color-chip .c-dot { width: 5px; height: 5px; border-radius: 50%; }
+.hgzy-window .color-chip.grn { background: rgba(0, 230, 118, 0.2); color: #8cffc4; border: 1px solid rgba(0, 255, 102, 0.45); }
+.hgzy-window .color-chip.grn .c-dot { background: #00ff66; }
+.hgzy-window .color-chip.red { background: rgba(255, 42, 64, 0.2); color: #ff8f9b; border: 1px solid rgba(255, 42, 64, 0.45); }
+.hgzy-window .color-chip.red .c-dot { background: #ff2a40; }
+.hgzy-window .color-chip.vio { background: rgba(184, 77, 255, 0.2); color: #e5b8ff; border: 1px solid rgba(184, 77, 255, 0.45); }
+.hgzy-window .color-chip.vio .c-dot { background: #c56bff; }
+
+/* PHOTO-STYLE ROUND BALL WITH GLOWING CYAN/LINK-COLOR RING BORDER ON RIGHT */
+.hgzy-window .ball-halo {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #031f16 58%, #010c08 100%);
+  border: 2.5px solid #04221a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: popIn 0.35s ease;
+  box-shadow: 0 0 18px rgba(0, 255, 200, 0.38), inset 0 0 10px rgba(0, 0, 0, 0.85);
+}
+/* Glowing link-color circular arc ring exactly like the photo */
+.hgzy-window .ball-halo::before {
+  content: "";
+  position: absolute;
+  inset: -3.5px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: conic-gradient(from 320deg, #00ffd5 0deg, #3affb8 110deg, rgba(0, 255, 170, 0.18) 210deg, rgba(0, 60, 42, 0.35) 310deg, #00ffd5 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: hgzySpin 3.2s linear infinite;
+  pointer-events: none;
+}
+.hgzy-window .ball-halo.red::before {
+  background: conic-gradient(from 320deg, #00ffd5 0deg, #28ffbf 125deg, rgba(0, 255, 170, 0.16) 225deg, rgba(0, 60, 42, 0.35) 320deg, #00ffd5 360deg);
+}
+.hgzy-window .ball-halo.vio::before {
+  background: conic-gradient(from 320deg, #00ffd5 0deg, #38ffd8 125deg, rgba(0, 255, 170, 0.16) 225deg, rgba(0, 60, 42, 0.35) 320deg, #00ffd5 360deg);
+}
+.hgzy-window .ball-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+}
+.hgzy-window .ball-num-badge { display: none !important; }
+
+.hgzy-window .sig-meta-bar { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px 2px 0; text-align: center; font-family: var(--fm); font-size: 8px; z-index: 2; }
+.hgzy-window .sig-meta-bar span.meta-lbl { color: #b7ffcf; display: block; font-size: 6.5px; margin-bottom: 1px; }
+.hgzy-window .sig-meta-bar b { color: #fff; font-size: 9px; font-weight: 800; }
+.hgzy-window .round-num-circle { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-family: var(--fd); font-size: 9.5px; font-weight: 900; color: #fff; border: 1.5px solid #00ffd5; box-shadow: 0 0 6px rgba(0, 255, 213, 0.45); }
+.hgzy-window .round-num-circle.g { border-color: #00ff66; }
+.hgzy-window .round-num-circle.r { border-color: #ff2a40; }
+.hgzy-window .round-num-circle.v0, .hgzy-window .round-num-circle.v5 { border-color: #c56bff; }
+
+.hgzy-window .see-btn { width: 100%; padding: 8px; border-radius: 10px; flex-shrink: 0; background: linear-gradient(135deg, #52ff2e, #00b84d); border: 1px solid #a8ff96; color: #001f07; font-family: var(--fd); font-weight: 900; font-size: 11px; letter-spacing: 1.2px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 0 14px rgba(0, 255, 102, 0.42); }
+
+/* ============================================ */
+/* UPGRADED WIN / LOSS STATS & UNLIMITED LOG    */
+/* ============================================ */
+.hgzy-window .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex-shrink: 0; }
+.hgzy-window .st-box {
+  background: linear-gradient(160deg, rgba(6, 38, 19, 0.8), rgba(2, 16, 8, 0.85));
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  border-radius: 10px;
+  padding: 5px 4px;
+  text-align: center;
+  box-shadow: inset 0 0 10px rgba(0, 255, 102, 0.08);
+}
+.hgzy-window .st-v { font-family: var(--fd); font-size: 13px; font-weight: 900; }
+.hgzy-window .st-v.w { color: var(--neon); text-shadow: 0 0 8px rgba(0, 255, 102, 0.55); }
+.hgzy-window .st-v.r { color: var(--gold); text-shadow: 0 0 8px rgba(255, 210, 31, 0.55); }
+.hgzy-window .st-v.l { color: var(--red); text-shadow: 0 0 8px rgba(255, 36, 66, 0.55); }
+.hgzy-window .st-l { font-family: var(--fm); font-size: 7px; font-weight: 800; color: #b7ffcf; margin-top: 1px; }
+
+.hgzy-window .wl-option-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: linear-gradient(90deg, rgba(5, 34, 17, 0.84), rgba(3, 22, 11, 0.86));
+  border: 1px solid rgba(0, 255, 136, 0.48);
+  border-radius: 10px;
+  padding: 5px 6px;
+  flex-shrink: 0;
+}
+.hgzy-window .wl-tabs { display: flex; gap: 3px; }
+.hgzy-window .wl-tab-btn {
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 255, 102, 0.35);
+  background: rgba(0, 255, 102, 0.08);
+  color: #b7ffcf;
+  font-family: var(--fd);
+  font-size: 7.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hgzy-window .wl-tab-btn.active { background: linear-gradient(135deg, #52ff2e, #00c853); color: #002109; border-color: #52ff2e; }
+.hgzy-window .wl-tab-btn.loss-f.active { background: linear-gradient(135deg, #ff334b, #b8001f); color: #fff; border-color: #ff475e; }
+.hgzy-window .wl-clear-btn { padding: 4px 7px; border-radius: 7px; background: rgba(255, 36, 66, 0.18); border: 1px solid rgba(255, 36, 66, 0.55); color: #ff8593; font-family: var(--fm); font-size: 7.5px; font-weight: 800; cursor: pointer; }
+
+/* NO INNER SCROLLBAR, NO LIMIT — EXPANDS NATURALLY WITH ALL SIGNALS */
+.hgzy-window .sig-history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  height: auto;
+  background: linear-gradient(175deg, rgba(4, 28, 14, 0.78), rgba(2, 14, 7, 0.82));
+  border: 1.5px solid rgba(0, 255, 136, 0.5);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 0 16px rgba(0, 255, 102, 0.14);
+}
+.hgzy-window .sh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--fd);
+  font-size: 8.2px;
+  font-weight: 900;
+  color: var(--neon);
+  border-bottom: 1px dashed rgba(0, 255, 102, 0.35);
+  padding-bottom: 5px;
+  flex-shrink: 0;
+}
+.hgzy-window .sh-count {
+  font-family: var(--fm);
+  font-size: 8px;
+  font-weight: 900;
+  color: #002109;
+  background: linear-gradient(135deg, #52ff2e, #00ffd5);
+  padding: 1.5px 7px;
+  border-radius: 10px;
+}
+.hgzy-window .sh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: visible;
+  max-height: none;
+}
+.hgzy-window .sh-empty {
+  text-align: center;
+  font-family: var(--fm);
+  font-size: 8.5px;
+  color: #8adba8;
+  padding: 10px 4px;
+  opacity: 0.85;
+}
+.hgzy-window .sh-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(4, 28, 14, 0.88), rgba(2, 16, 8, 0.92));
+  animation: popIn 0.28s ease;
+}
+.hgzy-window .sh-item.win-row {
+  border: 1.2px solid rgba(0, 255, 136, 0.78);
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.16), inset 0 0 8px rgba(0, 255, 102, 0.1);
+}
+.hgzy-window .sh-item.loss-row {
+  border: 1.2px solid rgba(255, 36, 66, 0.78);
+  box-shadow: 0 0 10px rgba(255, 36, 66, 0.16), inset 0 0 8px rgba(255, 36, 66, 0.1);
+}
+.hgzy-window .sh-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hgzy-window .sh-ball-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  padding: 2px;
+  border: 1.5px solid #00ffd5;
+  background: #02140c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(0, 255, 213, 0.4);
+}
+.hgzy-window .sh-ball { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.hgzy-window .sh-info { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.hgzy-window .sh-per { font-family: var(--fm); font-size: 8.5px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 4px; }
+.hgzy-window .sh-seq-tag { background: rgba(0, 255, 213, 0.16); color: #69ffea; padding: 0.5px 4px; border-radius: 4px; font-size: 7.5px; border: 1px solid rgba(0, 255, 213, 0.35); }
+.hgzy-window .sh-det { font-family: var(--fm); font-size: 7.2px; color: #b7f5ce; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hgzy-window .sh-badge {
+  flex-shrink: 0;
+  font-family: var(--fd);
+  font-size: 8px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  letter-spacing: 0.6px;
+}
+.hgzy-window .sh-badge.win { background: linear-gradient(135deg, #00ff66, #00c853); color: #00210e; box-shadow: 0 0 10px rgba(0, 255, 102, 0.45); }
+.hgzy-window .sh-badge.loss { background: linear-gradient(135deg, #ff2a40, #a30016); color: #fff; box-shadow: 0 0 10px rgba(255, 30, 56, 0.45); }
+
+/* SETTINGS TAB */
+.hgzy-window .settings-panel { display: none; flex: 1 0 auto; flex-direction: column; gap: 6px; }
+.hgzy-window .settings-panel.vis { display: flex; }
+.hgzy-window .vpn-master-card { background: linear-gradient(160deg, rgba(6, 32, 17, 0.82), rgba(2, 14, 7, 0.86)); border: 1.5px solid rgba(0, 255, 102, 0.45); border-radius: 12px; padding: 9px; text-align: center; }
+.hgzy-window .vpn-power-btn { width: 48px; height: 48px; border-radius: 50%; margin: 2px auto 6px; border: 2px solid var(--red); background: radial-gradient(circle, rgba(255, 30, 56, 0.25), rgba(20, 0, 4, 0.9)); color: #ff475e; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.hgzy-window .vpn-power-btn.loading { border-color: var(--gold); color: var(--gold); animation: hgzySpin 0.9s linear infinite; }
+.hgzy-window .vpn-power-btn.connected { border-color: #00ff66; color: #00ff66; background: radial-gradient(circle, rgba(0, 255, 102, 0.3), rgba(0, 25, 10, 0.92)); }
+.hgzy-window .vpn-master-title { font-family: var(--fd); font-size: 10px; font-weight: 900; }
+.hgzy-window .vpn-master-sub { font-family: var(--fm); font-size: 8px; color: #9ad4b2; margin-top: 2px; }
+.hgzy-window .vpn-prog-wrap { display: none; width: 100%; margin-top: 6px; text-align: left; }
+.hgzy-window .vpn-prog-wrap.show { display: block; }
+.hgzy-window .vpn-prog-txt { font-family: var(--fm); font-size: 7.5px; color: var(--gold); margin-bottom: 3px; }
+.hgzy-window .vpn-prog-bar { width: 100%; height: 4px; border-radius: 10px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.hgzy-window .vpn-prog-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #00c853, #52ff2e); transition: width 0.2s linear; }
+.hgzy-window .vpn-all-btn { width: 100%; margin-top: 7px; padding: 7px; border-radius: 9px; border: 1px solid #52ff2e; background: linear-gradient(135deg, rgba(0, 255, 102, 0.22), rgba(0, 150, 60, 0.25)); color: #62ff3b; font-family: var(--fd); font-size: 8.5px; font-weight: 900; cursor: pointer; }
+.hgzy-window .vpn-all-btn.connected { background: linear-gradient(135deg, #00ff66, #00b85c); color: #00210e; }
+.hgzy-window .mod-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--fd); font-size: 8.5px; font-weight: 800; color: var(--neon); padding: 2px; }
+.hgzy-window .mod-grid { display: flex; flex-direction: column; gap: 5px; padding-bottom: 6px; }
+.hgzy-window .mod-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(4, 22, 11, 0.78); border: 1px solid rgba(255, 30, 56, 0.35); border-radius: 9px; padding: 6px 8px; }
+.hgzy-window .mod-item.on { border-color: rgba(0, 255, 102, 0.7); background: rgba(5, 32, 16, 0.8); }
+.hgzy-window .mod-item.loading { border-color: var(--gold); }
+.hgzy-window .mod-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hgzy-window .mod-ico { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 30, 56, 0.14); color: #ff6b7d; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+.hgzy-window .mod-item.on .mod-ico { background: rgba(0, 255, 102, 0.18); color: var(--neon); }
+.hgzy-window .mod-item.loading .mod-ico { background: rgba(255, 210, 31, 0.18); color: var(--gold); }
+.hgzy-window .mod-name { font-family: var(--fm); font-size: 8.5px; font-weight: 800; color: #fff; }
+.hgzy-window .mod-desc { font-family: var(--fm); font-size: 7px; color: #9ad4b2; }
+.hgzy-window .switch-btn { position: relative; width: 34px; height: 19px; border-radius: 30px; flex-shrink: 0; background: rgba(255, 30, 56, 0.28); border: 1px solid #ff475e; cursor: pointer; }
+.hgzy-window .switch-btn::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #ff6b7d; transition: all 0.2s; }
+.hgzy-window .switch-btn.on { background: rgba(0, 255, 102, 0.35); border-color: #00ff66; }
+.hgzy-window .switch-btn.on::after { left: 17px; background: #00ff66; }
+.hgzy-window .switch-btn.loading { background: rgba(255, 210, 31, 0.3); border-color: var(--gold); }
+.hgzy-window .switch-btn.loading::after { left: 9px; background: var(--gold); }
+
+/* ACTIVITY TAB */
+.hgzy-window .activity-panel { display: none; flex: 1; min-height: 0; flex-direction: column; }
+.hgzy-window .activity-panel.vis { display: flex; }
+.hgzy-window .hist-box { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; background: rgba(4, 24, 12, 0.78); border: 1px solid rgba(0, 255, 102, 0.45); border-radius: 11px; padding: 8px; }
+.hgzy-window .hist-title { flex-shrink: 0; font-family: var(--fd); font-size: 8.5px; font-weight: 900; color: var(--neon); padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px dashed rgba(0, 255, 102, 0.35); display: flex; justify-content: space-between; align-items: center; }
+.hgzy-window .h-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.hgzy-window .h-item { display: grid; grid-template-columns: 1fr 28px 54px; align-items: center; gap: 5px; background: rgba(3, 22, 10, 0.72); border: 1px solid rgba(0, 255, 102, 0.25); border-radius: 8px; padding: 4px 7px; }
+.hgzy-window .h-per { font-family: var(--fm); font-size: 9px; color: #fff; font-weight: 800; }
+.hgzy-window .h-ball { width: 22px; height: 22px; object-fit: contain; margin: 0 auto; }
+.hgzy-window .h-sz { font-family: var(--fd); font-size: 9.5px; font-weight: 900; text-align: right; }
+.hgzy-window .h-sz.big { color: #ff4757; }
+.hgzy-window .h-sz.small { color: var(--neon); }
+
+/* JACKPOT OVERLAY & TOAST */
+.jackpot-overlay { position: fixed; inset: 0; z-index: 99997; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 20px; }
+.jackpot-overlay.show { display: flex; }
+.jackpot-card { width: 100%; max-width: 280px; border-radius: 18px; background: linear-gradient(180deg, #07124a 0%, #030926 100%); border: 2px solid #00ff66; box-shadow: 0 0 36px rgba(0, 255, 102, 0.6); padding: 18px 14px 14px; text-align: center; color: #fff; font-family: 'Hind Siliguri', sans-serif; animation: popIn 0.3s ease; }
+.jackpot-card.loss-mode { background: linear-gradient(180deg, #32050d 0%, #140205 100%); border-color: #ff2442; box-shadow: 0 0 36px rgba(255, 30, 56, 0.6); }
+.jp-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; background: rgba(0, 255, 102, 0.16); border: 1px solid rgba(0, 255, 102, 0.55); color: #9effc4; font-family: 'Orbitron', monospace; font-size: 8.5px; font-weight: 800; margin-bottom: 8px; }
+.jackpot-card.loss-mode .jp-pill { background: rgba(255, 30, 56, 0.18); border-color: rgba(255, 30, 56, 0.55); color: #ff8593; }
+.jp-title { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 900; color: #3dffd0; margin-bottom: 10px; }
+.jackpot-card.loss-mode .jp-title { color: #ff4757; }
+.jp-ball-wrap { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%); border: 2px solid #00ffd5; box-shadow: 0 0 18px rgba(0, 255, 213, 0.55); }
+.jp-ball { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block; }
+.jp-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 8px 4px; margin-bottom: 12px; }
+.jp-k { font-family: 'Orbitron', monospace; font-size: 7.5px; color: #b5c6e0; margin-bottom: 2px; }
+.jp-v { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 800; color: #fff; }
+.jp-v.grn { color: #00ff88; }
+.jp-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #00e676, #00ff9d); color: #002b10; font-family: 'Orbitron', monospace; font-weight: 900; font-size: 11px; cursor: pointer; }
+.jackpot-card.loss-mode .jp-btn { background: #ff2442; color: #fff; }
+
+#toastBox { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 6px; width: 90%; max-width: 300px; pointer-events: none; }
+.toast { padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: rgba(3, 24, 12, 0.96); border: 1.5px solid #00ff66; color: #00ff66; box-shadow: 0 0 18px rgba(0, 255, 102, 0.35); }
+.toast.err { border-color: #ff2442; color: #ff7a88; box-shadow: 0 0 18px rgba(255, 30, 56, 0.35); }
+</style>
 </head>
 <body>
 
-    <div class="effects-layer" id="effectsLayer"></div>
+  <!-- GAME IFRAME SCREEN (UNCHANGED) -->
+  <div class="iframe-container">
+    <iframe id="gameFrame"
+            src="https://hgnice.cc/#/register?invitationCode=511711502736"
+            allow="autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
 
-    <!-- Top-Center WIN / LOSS Popup Over Game -->
-    <div id="gameResultOverlay" class="game-result-overlay">
-        <span class="overlay-badge-top" id="overlayBadgeTop">30S RESULT</span>
-        <span class="overlay-status" id="overlayStatusTxt">WIN</span>
-        <span class="overlay-meta" id="overlayMetaTxt">#00000 • BIG • 7</span>
+  <!-- STRICT OFFLINE LOCK PILL -->
+  <div class="offline-lock-pill" id="offlinePill">NO INTERNET · CONNECT TO SHOW SIGNAL PANEL</div>
+
+  <!-- FALLING BALLS -->
+  <div class="falling-dot dot-1"></div>
+  <div class="falling-dot dot-2"></div>
+  <div class="falling-dot dot-3"></div>
+  <div class="falling-dot dot-4"></div>
+  <div class="falling-dot dot-5"></div>
+  <div class="falling-dot dot-6"></div>
+  <div class="falling-dot dot-7"></div>
+  <div class="falling-dot dot-8"></div>
+  <div class="falling-dot dot-9"></div>
+
+  <!-- FLOATING ICON BUTTON (WHEN PANEL IS MINIMIZED) -->
+  <div class="hgzy-float-btn hidden" id="hgzyFloatBtn">
+    <div class="hgzy-float-ring"></div>
+    <i class="fas fa-user-secret"></i>
+    <span class="hgzy-float-tag">HGZY</span>
+  </div>
+
+  <!-- COMPACT FLOATING HGZY iIGNICE PANEL OVER GAME -->
+  <div class="hgzy-window" id="hgzyWindow">
+    <div class="hgzy-drag-bar" id="hgzyDragBar">
+      <span class="hgzy-drag-title"><i class="fas fa-terminal"></i> HGZY iIGNICE · 30S VIP</span>
+      <button type="button" class="hgzy-drag-close" id="hgzyCloseBtn" onclick="closeHgzyWindow()">❌</button>
     </div>
 
-    <!-- Game Background -->
-    <div class="iframe-container">
-        <iframe src="https://hgnice.cc/#/register?invitationCode=511711502736"></iframe>
+    <div class="hgzy-body">
+      <canvas id="matrixCanvas"></canvas>
+
+      <div class="pass-overlay show" id="passOverlay">
+        <div class="pass-card">
+          <div class="lgn-top-bar">
+            <span class="lgn-status-tag"><span class="lgn-dot"></span> GREEN VIP SECURE</span>
+            <span class="lgn-clock" id="lgnClock">00:00:00</span>
+          </div>
+          <div class="lgn-logo-wrap">
+            <div class="lgn-ring-outer"></div>
+            <div class="lgn-icon"><i class="fas fa-user-secret"></i></div>
+            <span class="lgn-badge-chk"><i class="fas fa-check"></i></span>
+          </div>
+          <div class="lgn-title">HGZY iIGNICE</div>
+          <div class="lgn-sub">AI PREDICTOR 3.0 · 30S GREEN TERMINAL</div>
+          <div class="lgn-logos-row">
+            <div class="lgn-mini-logo"><i class="fas fa-crown"></i><span>HGZY VIP</span></div>
+            <div class="lgn-mini-logo"><i class="fas fa-stopwatch"></i><span>WINGO 30S</span></div>
+            <div class="lgn-mini-logo"><i class="fas fa-shield-halved"></i><span>PRO VPN</span></div>
+            <div class="lgn-mini-logo"><i class="fas fa-microchip"></i><span>AI v3.0</span></div>
+          </div>
+          <div class="lgn-server-row">
+            <button type="button" class="lgn-srv-btn active" onclick="selectLoginServer(this, 'SG-VIP')">SG-VIP 12ms</button>
+            <button type="button" class="lgn-srv-btn" onclick="selectLoginServer(this, 'BD-PRO')">BD-PRO 18ms</button>
+            <button type="button" class="lgn-srv-btn" onclick="selectLoginServer(this, 'HK-NODE')">HK-NODE 22ms</button>
+          </div>
+          <div class="lgn-input-wrap">
+            <input type="password" class="lgn-input" id="passIn" placeholder="ENTER VIP PASSWORD" autocomplete="off">
+            <button class="pass-toggle" id="passToggle" type="button"><i class="fas fa-eye"></i></button>
+          </div>
+          <button class="lgn-btn" id="lgnBtn">UNLOCK GREEN PANEL <i class="fas fa-unlock-keyhole"></i></button>
+          <div class="lgn-err" id="lgnErr"></div>
+          <div class="lgn-foot-opts">
+            <span><i class="fas fa-lock"></i> SSL 256-BIT</span>
+            <span><i class="fas fa-bolt"></i> 30S ONLY</span>
+            <span id="lgnSrvTxt"><i class="fas fa-server"></i> SG-VIP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="boot-overlay" id="bootOverlay">
+        <div class="boot-lines" id="bootLines"></div>
+        <div class="boot-center">
+          <div class="boot-big">HACKER TERMINAL</div>
+          <div class="boot-sub">// HGZY iIGNICE 30S SIGNAL ACCESS //</div>
+          <div class="boot-bar-wrap"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+        </div>
+        <div style="font-size:8px;color:#52ff2e;text-align:center;">INITIALIZING 30S MARKET CORE...</div>
+      </div>
+
+      <div class="panel-wrap" id="panelWrap">
+        <div class="term-header">
+          <div class="term-top-row">
+            <span class="term-badge">
+              <span class="term-dot off" id="vpnHeaderDot"></span>
+              HGZY iIGNICE · 30S VIP
+            </span>
+            <span id="clockTxt">00:00:00</span>
+          </div>
+          <div class="news-ticker-box">
+            <span class="news-tag">NEWS</span>
+            <div class="news-marquee-wrap">
+              <div class="news-marquee" id="newsTickerTxt">
+                ⚡ HGZY iIGNICE 30S LIVE SIGNAL SYSTEM — VPN কানেক্ট করে ১২টি মডিউল অন করলে সিগন্যাল প্যানেল চালু হবে ⚡
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-result-banner" id="topResultBanner">
+          <div class="trb-big" id="trbBig">WIN</div>
+          <div class="trb-sub" id="trbSub">PERIOD #---- | RESULT: SMALL [0]</div>
+        </div>
+
+        <div class="panel-body">
+          <div class="brand-hero">
+            <div class="brand-left">
+              <div class="brand-avatar">
+                <i class="fas fa-user-secret"></i>
+                <span class="brand-check"><i class="fas fa-check"></i></span>
+              </div>
+              <div>
+                <div class="brand-name">HGZY iIGNICE</div>
+                <div class="brand-sub">30S SHORT SIGNAL PREDICTOR</div>
+              </div>
+            </div>
+            <div class="brand-right">
+              <div class="next-pill" id="apiHint">NEXT: #----</div>
+              <div class="vpn-mini-pill" id="vpnMiniPill" onclick="switchTab('set')">VPN: OFF (0/12)</div>
+            </div>
+          </div>
+
+          <div class="game-logos-strip">
+            <div class="g-logo-chip active" onclick="selectGameLogo(this, 'WINGO 30S')"><i class="fas fa-dice-d6"></i><span>WINGO 30S</span></div>
+            <div class="g-logo-chip" onclick="selectGameLogo(this, 'HGZY VIP')"><i class="fas fa-crown"></i><span>HGZY VIP</span></div>
+            <div class="g-logo-chip" onclick="selectGameLogo(this, '91 CLUB')"><i class="fas fa-gem"></i><span>91 CLUB</span></div>
+            <div class="g-logo-chip" onclick="selectGameLogo(this, 'COLOR PRO')"><i class="fas fa-palette"></i><span>COLOR PRO</span></div>
+            <div class="g-logo-chip" onclick="selectGameLogo(this, 'BIG/SMALL')"><i class="fas fa-bolt"></i><span>BIG/SMALL</span></div>
+          </div>
+
+          <div class="market-timer-card">
+            <div class="mt-top">
+              <div class="mt-timer-box">
+                <div class="mt-label"><i class="fas fa-stopwatch"></i> 30S MARKET</div>
+                <div class="mt-time" id="timeRemainingEl">00:30</div>
+              </div>
+              <div class="mt-short-box">
+                <div class="mt-short-lbl">SHORT NUMBERS</div>
+                <div class="short-balls-row" id="shortBallsRow">
+                  <span class="sb-chip g">-</span><span class="sb-chip r">-</span>
+                  <span class="sb-chip g">-</span><span class="sb-chip r">-</span>
+                  <span class="sb-chip g">-</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-progress-track"><div class="mt-progress-fill" id="timerProgressBar"></div></div>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" id="tabDash" onclick="switchTab('dash')"><i class="fas fa-border-all"></i> Dashboard</button>
+            <button class="tab-btn" id="tabAct" onclick="switchTab('act')"><i class="fas fa-chart-line"></i> Activity</button>
+            <button class="tab-btn" id="tabSet" onclick="switchTab('set')"><i class="fas fa-shield-halved"></i> Settings <span class="tab-dot-alert" id="setDotAlert"></span></button>
+          </div>
+
+          <div class="dashboard-panel" id="dashPanel">
+            <div class="vpn-gate-lock" id="vpnGateLock">
+              <div class="vg-shield"><i class="fas fa-shield-halved"></i></div>
+              <div class="vg-title">VPN CONNECTION REQUIRED</div>
+              <div class="vg-desc">
+                <b>VPN কানেক্ট ছাড়া সিগন্যাল প্যানেল চলবে না।</b><br>
+                Settings থেকে VPN ও ১২টি অপশন ON করুন।
+              </div>
+              <div class="vg-pill" id="vgStatusPill">VPN: OFF · 0 / 12 MODULES ON</div>
+              <button type="button" class="vg-btn" onclick="switchTab('set')">
+                <i class="fas fa-power-off"></i> CONNECT VPN IN SETTINGS
+              </button>
+            </div>
+
+            <div class="signal-main-wrapper" id="signalMainWrapper">
+              <div class="sig-quick-opts">
+                <button type="button" class="sq-btn on" id="soundToggleBtn" onclick="toggleSound()"><i class="fas fa-volume-high"></i> SND</button>
+                <button type="button" class="sq-btn" onclick="copyLastSignal()"><i class="fas fa-copy"></i> CPY</button>
+                <button type="button" class="sq-btn" onclick="fetchHistory(); toast('মার্কেট রিফ্রেশ হয়েছে ✓');"><i class="fas fa-rotate"></i> SYN</button>
+                <button type="button" class="sq-btn on" id="codeFxToggleBtn" onclick="toggleBouncingCode()"><i class="fas fa-terminal"></i> CODE</button>
+                <button type="button" class="sq-btn on" id="letterFxBtn" onclick="toggleLetterFx()"><i class="fas fa-font"></i> LTR</button>
+                <button type="button" class="sq-btn on"><i class="fas fa-wifi"></i> 14ms</button>
+              </div>
+
+              <div class="bouncing-code-box" id="bouncingCodeBox">
+                <span class="bc-tag">LIVE CODE</span>
+                <div class="bc-stage">
+                  <div class="bc-track" id="bouncingCodeTrack"></div>
+                </div>
+              </div>
+
+              <div class="letter-fx-box" id="letterFxBox">
+                <span class="lf-tag">LETTER FX</span>
+                <div class="lf-stage">
+                  <div class="lf-track" id="letterFxTrack"></div>
+                </div>
+              </div>
+
+              <div class="period-input-box">
+                <i class="fas fa-lock-open p-ico"></i>
+                <div class="period-input-wrap">
+                  <input type="tel" maxlength="4" class="period-input" id="period4Input" placeholder="৪ ডিজিট Period কোড" autocomplete="off">
+                </div>
+                <button type="button" class="auto-fill-btn" onclick="fillNextPeriod()"><i class="fas fa-bolt"></i> AUTO</button>
+              </div>
+
+              <div class="timing-wrap">
+                <div class="timing-top">
+                  <span>Select Period Timing 👇</span>
+                  <span class="wait-badge" id="waitSecTxt">Wait: 30s</span>
+                </div>
+                <div class="timing-checks">
+                  <div class="timing-opt">
+                    <div class="t-check"><i class="fas fa-check"></i></div>
+                    30S ONLY
+                  </div>
+                  <div class="trend-dots-row" id="trendDotsRow"></div>
+                </div>
+              </div>
+
+              <!-- PHOTO-STYLE SIGNAL STAGE: BIG/SMALL LEFT + GLOWING RING BALL RIGHT -->
+              <div class="signal-stage">
+                <div class="sig-scan-line"></div>
+                <div class="sig-stage-head">
+                  <span><i class="fas fa-satellite-dish"></i> <span id="activeGameLabel">WINGO 30S</span> SIGNAL</span>
+                  <span class="sig-state-badge" id="sigStateBadge">VPN ACTIVE</span>
+                </div>
+                <div class="sig-middle-shell">
+                  <div class="sig-side-rail">
+                    <div class="side-chip" onclick="fillNextPeriod()"><i class="fas fa-wand-magic-sparkles"></i><span>AUTO</span></div>
+                    <div class="side-chip" onclick="copyLastSignal()"><i class="fas fa-copy"></i><span>COPY</span></div>
+                  </div>
+                  <div class="sig-center-core">
+                    <div class="sig-idle" id="sigIdle">
+                      <i class="fas fa-fingerprint"></i>
+                      <b>৪ ডিজিট Period</b> লিখুন বা <b>AUTO</b> চাপুন<br>
+                      তারপর <b>SEE RESULT &gt;</b> ক্লিক করুন
+                    </div>
+                    <div class="sig-loading" id="sigLoading">
+                      <div class="ld-ring"></div>
+                      <div class="ld-txt">ANALYZING 30S NODE...</div>
+                    </div>
+                    <div class="sig-result" id="sigResult">
+                      <div class="sig-row">
+                        <div class="size-color-col">
+                          <div class="size-pill small" id="sigSizePill">SMALL</div>
+                          <div class="color-chip grn" id="sigColorChip">
+                            <span class="c-dot"></span><span id="sigColorText">GREEN</span>
+                          </div>
+                        </div>
+                        <div class="ball-halo" id="sigBallHalo">
+                          <img id="sigBallImg" class="ball-img" src="" alt="Ball">
+                          <span class="ball-num-badge" id="sigBallNumBadge">-</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sig-side-rail">
+                    <div class="side-chip" onclick="onSeeResult()"><i class="fas fa-bolt"></i><span>SCAN</span></div>
+                    <div class="side-chip" onclick="switchTab('act')"><i class="fas fa-list"></i><span>DATA</span></div>
+                  </div>
+                </div>
+                <div class="sig-meta-bar">
+                  <div><span class="meta-lbl">PERIOD</span><b id="sigPerOut">#----</b></div>
+                  <div><span class="meta-lbl">NUMBER</span><span id="sigNumOut" class="round-num-circle g">-</span></div>
+                  <div><span class="meta-lbl">STATUS</span><b id="sigLiveWl">READY</b></div>
+                  <div><span class="meta-lbl">ACCURACY</span><b>98%</b></div>
+                </div>
+              </div>
+
+              <button class="see-btn" id="seeResultBtn" onclick="onSeeResult()">
+                SEE RESULT <i class="fas fa-chevron-right"></i>
+              </button>
+
+              <div class="stats-grid">
+                <div class="st-box"><div class="st-v w" id="winCount">0</div><div class="st-l">WIN</div></div>
+                <div class="st-box"><div class="st-v r" id="rateVal">0%</div><div class="st-l">ACCURACY</div></div>
+                <div class="st-box"><div class="st-v l" id="lossCount">0</div><div class="st-l">LOSS</div></div>
+              </div>
+
+              <div class="wl-option-bar">
+                <div class="wl-tabs">
+                  <button type="button" class="wl-tab-btn active" id="wlAllBtn" onclick="setWlFilter('ALL')">ALL</button>
+                  <button type="button" class="wl-tab-btn win-f" id="wlWinBtn" onclick="setWlFilter('WIN')">WIN (0)</button>
+                  <button type="button" class="wl-tab-btn loss-f" id="wlLossBtn" onclick="setWlFilter('LOSS')">LOSS (0)</button>
+                </div>
+                <button type="button" class="wl-clear-btn" onclick="clearSignalLogs()"><i class="fas fa-trash"></i> CLEAR</button>
+              </div>
+
+              <!-- UNLIMITED WIN / LOSS LOG (NO INNER SCROLL, SCROLLS WITH PANEL) -->
+              <div class="sig-history-panel" id="sigHistoryPanel">
+                <div class="sh-head">
+                  <span><i class="fas fa-trophy"></i> 30S WIN / LOSS HISTORY (UNLIMITED)</span>
+                  <span class="sh-count" id="shCount">0</span>
+                </div>
+                <div class="sh-list" id="shList">
+                  <div class="sh-empty">এখনো কোনো সিগন্যাল রেজাল্ট আসেনি</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity-panel" id="actPanel">
+            <div class="hist-box">
+              <div class="hist-title">
+                <span><i class="fas fa-history"></i> LIVE 30S MARKET RESULTS (50)</span>
+                <span>30S</span>
+              </div>
+              <div class="h-list" id="hList">
+                <div style="text-align:center;color:#9ad4b2;padding:20px;font-size:10px;">ডাটা লোড হচ্ছে...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-panel" id="setPanel">
+            <div class="vpn-master-card">
+              <button type="button" class="vpn-power-btn" id="vpnPowerBtn" onclick="toggleAllVpnAndSettings()">
+                <i class="fas fa-power-off"></i>
+              </button>
+              <div class="vpn-master-title" id="vpnMasterTitle" style="color:#ff6b7d;">VPN DISCONNECTED</div>
+              <div class="vpn-master-sub" id="vpnMasterSub">সিগন্যাল প্যানেল চালু করতে VPN এবং নিচের ১২টি অপশন ON করুন</div>
+              <div class="vpn-prog-wrap" id="vpnProgWrap">
+                <div class="vpn-prog-txt" id="vpnProgTxt">CONNECTING VPN TUNNEL... 0%</div>
+                <div class="vpn-prog-bar"><div class="vpn-prog-fill" id="vpnProgFill"></div></div>
+              </div>
+              <button type="button" class="vpn-all-btn" id="vpnAllBtn" onclick="toggleAllVpnAndSettings()">
+                <i class="fas fa-bolt"></i> CONNECT VPN &amp; TURN ON ALL 12 OPTIONS
+              </button>
+            </div>
+            <div class="mod-head">
+              <span><i class="fas fa-sliders"></i> 12 SIGNAL &amp; VPN MODULES</span>
+              <span id="modActiveCount" style="font-family:var(--fm);">0 / 12 ON</span>
+            </div>
+            <div class="mod-grid" id="modGrid"></div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Draggable Cyber Signal Panel -->
-    <div class="box" id="dragBox">
-        <div class="hud-border"></div>
-        <div class="hud-bg"></div>
-
-        <!-- Always Running LIVE Strip on Top -->
-        <div class="live-top-strip">
-            <div class="live-pill">
-                <span class="live-red-dot"></span>
-                <span>LIVE</span>
-            </div>
-            <span class="srv-badge" id="serverRouteTxt">RTDB + IND SYNC</span>
-        </div>
-
-        <div class="hud-header">
-            <div class="header-left">
-                <div class="sparkle-badge">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="#00f5ff">
-                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
-                    </svg>
-                </div>
-                <span class="hud-title">HGZY IGNITE</span>
-            </div>
-            <span class="wingo-tag">30S MARKET</span>
-        </div>
-
-        <div id="loginPart" class="login-part">
-            <input type="password" id="passInput" placeholder="VIP PASSWORD" onkeydown="if(event.key==='Enter') checkPass()">
-            <button class="login-btn" onclick="checkPass()">LOGIN SYSTEM</button>
-        </div>
-
-        <div id="appPart" class="app-part hidden">
-            <div class="market-bar">
-                <div class="mkt-id-wrap" id="periodID">MKT <span class="id-short">#-----</span></div>
-                <div class="time-rem-wrap">
-                    <span>TIME</span>
-                    <span class="timer-badge" id="timerBadge"><span id="timer">--</span>s</span>
-                </div>
-            </div>
-
-            <div class="hud-middle">
-                <div class="live-rail">
-                    <div class="live-node">L</div>
-                    <div class="live-node">I</div>
-                    <div class="live-node">V</div>
-                    <div class="live-node active-e">E</div>
-                </div>
-
-                <!-- Borderless Signal Box with Crisp Green Matrix Code -->
-                <div class="signal-screen" id="signalScreen">
-                    <canvas id="matrixCanvas" class="signal-matrix-canvas"></canvas>
-                    <div class="signal-sublabel" id="signalSublabel">LIVE SIGNAL</div>
-                    <div id="predictionOutput">
-                        <div class="standby-box">
-                            <div class="radar-dot"></div>
-                            <span class="standby-txt">TAP NEXT HACK</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <button class="next-hack-btn" id="nextHackBtn" onclick="triggerNextHack()">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-                <span>NEXT HACK</span>
-            </button>
-
-            <div class="timer-bar-bg">
-                <div class="timer-bar-fill" id="timerBar"></div>
-            </div>
-        </div>
-
-        <div class="hud-footer">
-            <div class="core-status">
-                <div class="vpn-dot" id="serverDot"></div>
-                <span id="serverStatusText">RTDB CONNECTING</span>
-            </div>
-            <div class="footer-metrics">
-                <span class="mkt-pill" id="hudStatusCode">PIN_LOCKE9</span>
-                <span id="pingTxt">--ms</span>
-            </div>
-        </div>
+  <!-- JACKPOT MODAL -->
+  <div class="jackpot-overlay" id="jackpotOverlay">
+    <div class="jackpot-card" id="jackpotCard">
+      <div class="jp-pill" id="jpPill">⚡ VIP JACKPOT HIT</div>
+      <div class="jp-title" id="jpTitle">✸ JACKPOT! ✸</div>
+      <div class="jp-ball-wrap">
+        <img id="jpBallImg" class="jp-ball" src="" alt="Result Ball">
+      </div>
+      <div class="jp-info">
+        <div><div class="jp-k">PERIOD</div><div class="jp-v" id="jpPeriod">#----</div></div>
+        <div><div class="jp-k">PREDICTED</div><div class="jp-v" id="jpPred">SMALL</div></div>
+        <div><div class="jp-k">RESULT</div><div class="jp-v grn" id="jpRes">SMALL (0)</div></div>
+      </div>
+      <button class="jp-btn" id="jpBtn" onclick="closeJackpot()">COLLECT WIN ✓</button>
     </div>
-
-    <script>
-        const SMALL_IMAGES = [
-            "https://i.postimg.cc/Dmjb4krJ/small1.png",
-            "https://i.postimg.cc/wyx73076/small2.png",
-            "https://i.postimg.cc/Fk7zVzyk/small3.png",
-            "https://i.postimg.cc/mhDPsXvB/small4.png",
-            "https://i.postimg.cc/DmM8yQhY/small5.png"
-        ];
-
-        const BIG_IMAGES = [
-            "https://i.postimg.cc/hXFvVSfp/big1.png",
-            "https://i.postimg.cc/jWcjVPvW/big2.png",
-            "https://i.postimg.cc/ftbRMygq/big3.png",
-            "https://i.postimg.cc/ftbRMyrR/big4.png",
-            "https://i.postimg.cc/jnwqJ9TX/big5.png"
-        ];
-
-        // --- Updated Firebase Configuration (dkwin-panel-ai) ---
-        const firebaseConfig = {
-            apiKey: "AIzaSyBPBQOeApFZQwGX8G4mZxhY5C2jjN6VWmU",
-            authDomain: "dkwin-panel-ai.firebaseapp.com",
-            databaseURL: "https://dkwin-panel-ai-default-rtdb.firebaseio.com",
-            projectId: "dkwin-panel-ai",
-            storageBucket: "dkwin-panel-ai.firebasestorage.app",
-            messagingSenderId: "925573387640",
-            appId: "1:925573387640:web:8faf648b0b89933c89e48d",
-            measurementId: "G-X3ZFCRWEH8"
-        };
-
-        let db = null;
-        let rtdbConnected = false;
-        let serverTimeOffset = 0;
-        let epochSynced = false;
-        let lastSeq = 0;
-        let controlState = { paused: false, maint: false, kill: false };
-        let rtdbLiveSignal = null;
-        let currentHudStatus = "BOOT_30S_HUD";
-
-        function setHudStatus(statusCode) {
-            currentHudStatus = statusCode;
-            const el = document.getElementById('hudStatusCode');
-            if (el) el.innerText = statusCode;
-        }
-
-        // Initialize Firebase & Bind Config
-        try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            db = firebase.database();
-            setHudStatus("CFG_BOUND");
-        } catch (err) {
-            console.warn("Firebase init error:", err);
-            setHudStatus("FATAL_HUD_RESET");
-        }
-
-        let lastP = null;
-        let _active = false;
-        let currentSignal = null;
-        let predictedSignals = {};
-        let unlockedPeriod = null;
-        let isHacking = false;
-        let hackInterval = null;
-        let lastRenderedKey = null;
-        let evaluatedPeriods = new Set();
-        let overlayTimeout = null;
-        let latestHistory = [];
-        let streamsStarted = false;
-
-        // --- Firebase RTDB Core Service (.info/connected & .info/serverTimeOffset) ---
-        function initFirebaseService() {
-            if (!db) return;
-
-            // 05 RTDB_CONNECTED / 06 RTDB_DISCONNECTED
-            db.ref(".info/connected").on("value", (snap) => {
-                rtdbConnected = snap.val() === true;
-                updateConnectionStatus();
-                if (rtdbConnected && _active) {
-                    setHudStatus("RTDB_CONNECTED");
-                } else if (!rtdbConnected) {
-                    setHudStatus("RTDB_DISCONNECTED");
-                }
-            });
-
-            // 07 EPOCH_SYNCING / 08 EPOCH_LOCKED
-            setHudStatus("EPOCH_SYNCING");
-            db.ref(".info/serverTimeOffset").on("value", (snap) => {
-                const offset = snap.val();
-                if (typeof offset === "number") {
-                    serverTimeOffset = offset;
-                    epochSynced = true;
-                    if (_active && rtdbConnected) setHudStatus("EPOCH_LOCKED");
-                }
-            });
-        }
-
-        // Start Server -> RTDB Streams after PIN_UNLOCKED
-        function startFirebaseStreams() {
-            if (!db || streamsStarted) return;
-            streamsStarted = true;
-
-            const handleRuleError = (err) => {
-                console.warn("RTDB stream warning:", err?.code || err?.message);
-                if (err?.code === "PERMISSION_DENIED") {
-                    setHudStatus("RULES_REJECTED");
-                } else {
-                    setHudStatus("REST_FALLBACK_30S");
-                }
-            };
-
-            // 31 ADMIN_HOLD_30S / 32 MAINT_30S_MODE / 33 KILL_SWITCH_30S
-            db.ref("wingo30s/control").on("value", (snap) => {
-                const val = snap.val() || {};
-                controlState = {
-                    paused: Boolean(val.paused),
-                    maint: Boolean(val.maint),
-                    kill: Boolean(val.kill)
-                };
-
-                const dragBox = document.getElementById('dragBox');
-                if (controlState.kill) {
-                    setHudStatus("KILL_SWITCH_30S");
-                    dragBox.style.display = "none";
-                } else {
-                    if (_active && navigator.onLine) dragBox.style.display = "flex";
-                    if (controlState.maint) setHudStatus("MAINT_30S_MODE");
-                    else if (controlState.paused) setHudStatus("ADMIN_HOLD_30S");
-                    else setHudStatus("RECOVER_SNAPSHOT");
-                }
-                lastRenderedKey = null;
-                loop();
-            }, handleRuleError);
-
-            // 13 BIG_SIGNAL_LIVE / 14 SMALL_SIGNAL_LIVE / 25 SEQ_ACCEPTED / 26 SEQ_DROPPED_DUP
-            db.ref("wingo30s/liveSignal").on("value", (snap) => {
-                const data = snap.val();
-                if (!data || typeof data !== "object") return;
-
-                const incomingSeq = Number(data.seq || 0);
-                if (incomingSeq > 0 && incomingSeq <= lastSeq) {
-                    setHudStatus("SEQ_DROPPED_DUP");
-                    return;
-                }
-
-                const size = String(data.size || "").toUpperCase();
-                const period = data.period ? String(data.period) : null;
-                const num = parseInt(data.number, 10);
-
-                if (!period || (size !== "BIG" && size !== "SMALL") || isNaN(num) || num < 0 || num > 9) {
-                    setHudStatus("PAYLOAD_INVALID");
-                    return;
-                }
-
-                if (incomingSeq > 0) lastSeq = incomingSeq;
-                setHudStatus("SEQ_ACCEPTED");
-
-                const color = data.color
-                    ? String(data.color).toUpperCase()
-                    : (num % 2 === 1 ? "GREEN" : "RED");
-                const imageUrl = (size === "SMALL")
-                    ? SMALL_IMAGES[Math.min(4, Math.max(0, num))]
-                    : BIG_IMAGES[Math.min(4, Math.max(0, num - 5))];
-                const percent = Number(data.confidence || data.percent || 94);
-
-                rtdbLiveSignal = {
-                    period,
-                    size,
-                    number: num,
-                    color,
-                    image: imageUrl,
-                    percent,
-                    shot: data.shot || null,
-                    seq: incomingSeq
-                };
-
-                predictedSignals[period] = rtdbLiveSignal;
-                setHudStatus(size === "BIG" ? "BIG_SIGNAL_LIVE" : "SMALL_SIGNAL_LIVE");
-
-                if (unlockedPeriod === period) {
-                    currentSignal = rtdbLiveSignal;
-                    lastRenderedKey = null;
-                    loop();
-                }
-            }, handleRuleError);
-        }
-
-        function syncResultToFirebase(period, predicted, actualNum, actualSize, isWin) {
-            if (!db || !rtdbConnected) return;
-            try {
-                const statusTag = isWin
-                    ? (actualSize === "BIG" ? "RESULT_BIG_WIN" : "RESULT_SMALL_WIN")
-                    : "RESULT_MISS_FLIP";
-                setHudStatus(statusTag);
-
-                db.ref(`wingo30s/results/${period}`).set({
-                    period: String(period),
-                    predictedSize: predicted.size,
-                    predictedNum: predicted.number,
-                    actualSize,
-                    actualNum,
-                    outcome: isWin ? "WIN" : "LOSS",
-                    status: statusTag,
-                    timestamp: firebase.database.ServerValue.TIMESTAMP
-                }).catch(() => {});
-            } catch (e) {}
-        }
-
-        initFirebaseService();
-
-        // --- Crisp Green English Letters & Numbers Code Rain Inside Signal Box ---
-        (function initSignalMatrix() {
-            const canvas = document.getElementById('matrixCanvas');
-            const box = document.getElementById('signalScreen');
-            if (!canvas || !box) return;
-            const ctx = canvas.getContext('2d');
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-            const fontSize = 9;
-            let drops = [];
-
-            function resize() {
-                const w = box.clientWidth;
-                const h = box.clientHeight;
-                if (w > 0 && h > 0) {
-                    canvas.width = w;
-                    canvas.height = h;
-                    const cols = Math.floor(w / fontSize) + 1;
-                    drops = Array.from({ length: cols }, () => Math.random() * -10);
-                }
-            }
-
-            setInterval(() => {
-                if (!_active) return;
-                if (canvas.width !== box.clientWidth || canvas.height !== box.clientHeight) resize();
-                if (canvas.width === 0 || canvas.height === 0) return;
-
-                ctx.fillStyle = 'rgba(1, 9, 11, 0.17)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                ctx.font = `900 ${fontSize}px Outfit, Inter, sans-serif`;
-                for (let i = 0; i < drops.length; i++) {
-                    const ch = chars[Math.floor(Math.random() * chars.length)];
-                    ctx.fillStyle = (Math.random() > 0.25) ? '#00ff66' : '#c6ffd9';
-                    ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-
-                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.91) {
-                        drops[i] = 0;
-                    }
-                    drops[i] += 0.8;
-                }
-            }, 60);
-        })();
-
-        function renderSignalLoader(labelText) {
-            return `
-                <div class="cyber-loader-wrap">
-                    <div class="quantum-orbit">
-                        <div class="q-arc q-arc-1"></div>
-                        <div class="q-arc q-arc-2"></div>
-                        <div class="q-arc q-arc-3"></div>
-                    </div>
-                    <span class="loader-text">${labelText}</span>
-                    <div class="loader-scan-track"><div class="loader-scan-bar"></div></div>
-                </div>
-            `;
-        }
-
-        function render5SecLoader(secLeft) {
-            return `
-                <div class="cyber-loader-wrap">
-                    <div class="quantum-orbit">
-                        <div class="q-arc q-arc-1"></div>
-                        <div class="q-arc q-arc-2"></div>
-                        <div class="q-arc q-arc-3"></div>
-                        <span class="loader-sec-num" id="hackCountdownNum">${secLeft}</span>
-                    </div>
-                    <span class="loader-text">RTDB + IND SYNCING...</span>
-                    <div class="loader-scan-track"><div class="loader-fill-5s"></div></div>
-                </div>
-            `;
-        }
-
-        function createVisualEffects() {
-            const layer = document.getElementById('effectsLayer');
-            for (let i = 0; i < 40; i++) {
-                const f = document.createElement('div');
-                f.className = 'firefly';
-                f.style.left = Math.random() * 100 + 'vw';
-                f.style.top = Math.random() * 100 + 'vh';
-                f.style.animationDelay = Math.random() * 5 + 's';
-                f.style.animationDuration = (Math.random() * 4 + 4) + 's';
-                layer.appendChild(f);
-            }
-            const colors = ['#ff0055','#00ff66','#0099ff','#ffaa00','#ff00ff','#ff6600','#66ff00','#00ffff','#ff0099','#9900ff','#ffff00','#0066ff','#ff3366','#33ff99','#ff6699'];
-            for (let i = 0; i < 55; i++) {
-                const b = document.createElement('div');
-                b.className = 'falling-ball';
-                const size = Math.random() * 6 + 4;
-                b.style.width = size + 'px'; b.style.height = size + 'px';
-                b.style.left = Math.random() * 100 + 'vw';
-                b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                b.style.boxShadow = `0 0 6px ${b.style.backgroundColor}`;
-                b.style.animationDelay = Math.random() * 5 + 's';
-                b.style.animationDuration = (Math.random() * 4 + 4) + 's';
-                layer.appendChild(b);
-            }
-        }
-        createVisualEffects();
-
-        function makeDraggable(element) {
-            let isDragging = false, startX, startY, currentX = 0, currentY = 0;
-            function dragStart(e) {
-                if (e.target.tagName === 'INPUT' || e.target.closest('button') || e.target.classList.contains('vpn-dot')) return;
-                isDragging = true; element.style.cursor = 'grabbing';
-                const cx = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
-                const cy = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
-                startX = cx - currentX; startY = cy - currentY;
-                if (e.type === "touchstart") e.preventDefault();
-            }
-            function dragEnd() { if (isDragging) { isDragging = false; element.style.cursor = 'grab'; } }
-            function drag(e) {
-                if (!isDragging) return; e.preventDefault();
-                const cx = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
-                const cy = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
-                currentX = cx - startX; currentY = cy - startY;
-                element.style.transform = `translate(${currentX}px, ${currentY}px)`;
-            }
-            element.style.cursor = 'grab';
-            element.addEventListener("mousedown", dragStart);
-            element.addEventListener("touchstart", dragStart, { passive: false });
-            window.addEventListener("mouseup", dragEnd);
-            window.addEventListener("touchend", dragEnd);
-            window.addEventListener("mousemove", drag);
-            window.addEventListener("touchmove", drag, { passive: false });
-        }
-        makeDraggable(document.getElementById("dragBox"));
-
-        function updateConnectionStatus() {
-            const statusText = document.getElementById('serverStatusText');
-            const routeText = document.getElementById('serverRouteTxt');
-            const dot = document.getElementById('serverDot');
-            const dragBox = document.getElementById('dragBox');
-
-            if (navigator.onLine) {
-                if (rtdbConnected) {
-                    statusText.innerText = "VIP"; statusText.style.color = "#c8fff0";
-                    routeText.innerText = "100%☠️"; routeText.style.color = "#6effb8";
-                    dot.style.backgroundColor = "#00ff88"; dot.style.boxShadow = "0 0 8px #00ff88";
-                } else {
-                    statusText.innerText = "IND+BD ONLINE"; statusText.style.color = "#ffe066";
-                    routeText.innerText = "RTDB SYNCING..."; routeText.style.color = "#ffea00";
-                    dot.style.backgroundColor = "#ffaa00"; dot.style.boxShadow = "0 0 8px #ffaa00";
-                }
-                if (_active && !controlState.kill) dragBox.style.display = 'flex';
-            } else {
-                statusText.innerText = "OFFLINE"; statusText.style.color = "#ff4d6d";
-                routeText.innerText = "RECONNECTING..."; routeText.style.color = "#ff6b81";
-                dot.style.backgroundColor = "#ff1744"; dot.style.boxShadow = "0 0 8px #ff1744";
-                dragBox.style.display = 'none';
-            }
-        }
-        window.addEventListener('online', updateConnectionStatus);
-        window.addEventListener('offline', updateConnectionStatus);
-
-        function showGameResultOverlay(isWin, period, actualNum, actualSize) {
-            const overlay = document.getElementById('gameResultOverlay');
-            const badgeTop = document.getElementById('overlayBadgeTop');
-            const statusTxt = document.getElementById('overlayStatusTxt');
-            const metaTxt = document.getElementById('overlayMetaTxt');
-            const shortPeriod = period ? String(period).slice(-5) : '-----';
-
-            overlay.classList.remove('win-banner', 'loss-banner', 'show');
-            if (isWin) {
-                overlay.classList.add('win-banner');
-                badgeTop.innerText = "30S VIP VICTORY";
-                statusTxt.innerText = "WIN";
-            } else {
-                overlay.classList.add('loss-banner');
-                badgeTop.innerText = "30S ROUND RESULT";
-                statusTxt.innerText = "LOSS";
-            }
-            metaTxt.innerText = `PERIOD #${shortPeriod}  •  ${actualSize}  •  ${actualNum}`;
-            void overlay.offsetWidth;
-            overlay.classList.add('show');
-
-            if (overlayTimeout) clearTimeout(overlayTimeout);
-            overlayTimeout = setTimeout(() => overlay.classList.remove('show'), 4000);
-        }
-
-        function checkPass() {
-            if (document.getElementById('passInput').value.trim() === "VIP100") {
-                document.getElementById('loginPart').classList.add('hidden');
-                document.getElementById('appPart').classList.remove('hidden');
-                _active = true;
-                setHudStatus("PIN_UNLOCKED");
-                startFirebaseStreams();
-                updateConnectionStatus();
-                fetchData();
-                loop();
-                setInterval(loop, 1000);
-                setInterval(fetchData, 2000);
-            } else {
-                setHudStatus("PIN_LOCKED");
-                alert("❌  সঠিক পাসওয়ার্ড দাও❓");
-            }
-        }
-
-        // --- Live API Fetch with Auto-Reconnect (REST Fallback + RTDB Sync) ---
-        async function fetchData() {
-            if (!navigator.onLine) return;
-            const routeText = document.getElementById('serverRouteTxt');
-            const t0 = performance.now();
-            try {
-                const res = await fetch("https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?r=" + Date.now());
-                const json = await res.json();
-                const ping = Math.max(12, Math.min(99, Math.round(performance.now() - t0)));
-                document.getElementById('pingTxt').innerText = ping + "ms";
-
-                if (ping > 350) setHudStatus("TIME_DRIFT_WARN");
-                else if (rtdbConnected) setHudStatus("100%");
-                else setHudStatus("REST_FALLBACK_OK");
-
-                routeText.innerText = rtdbConnected ? "FIREBASE RTDB LIVE" : "REST FALLBACK OK";
-                routeText.style.color = "#6effb8";
-
-                if (json.data?.list && json.data.list.length > 0) {
-                    latestHistory = json.data.list;
-                    const latestItem = latestHistory[0];
-                    const latestIssue = String(latestItem.issueNumber);
-                    const newLastP = (BigInt(latestIssue) + 1n).toString();
-
-                    if (!evaluatedPeriods.has(latestIssue)) {
-                        evaluatedPeriods.add(latestIssue);
-                        const predicted = predictedSignals[latestIssue];
-                        if (predicted) {
-                            const actualNum = parseInt(latestItem.number, 10);
-                            const actualSize = (actualNum >= 5) ? "BIG" : "SMALL";
-                            const isWin = actualSize === predicted.size;
-                            showGameResultOverlay(isWin, latestIssue, actualNum, actualSize);
-                            syncResultToFirebase(latestIssue, predicted, actualNum, actualSize, isWin);
-                        }
-                        if (evaluatedPeriods.size > 50) {
-                            evaluatedPeriods = new Set(Array.from(evaluatedPeriods).slice(-25));
-                        }
-                    }
-                    lastP = newLastP;
-                }
-            } catch (e) {
-                setHudStatus("UPSTREAM_TIMEOUT");
-                routeText.innerText = "RECONNECTING...";
-                routeText.style.color = "#ffea00";
-                const syncedSec = Math.floor((Date.now() + serverTimeOffset) / 1000);
-                lastP = Math.floor(syncedSec / 30).toString();
-            }
-        }
-
-        // --- Live Market Trend & History Pattern Analyzer (Fallback when RTDB hasn't pushed) ---
-        function analyzeQuantumSignal(period) {
-            if (predictedSignals[period]) {
-                return predictedSignals[period];
-            }
-
-            let bigCount = 0, smallCount = 0, greenCount = 0, redCount = 0;
-            const sample = latestHistory.slice(0, 12);
-
-            sample.forEach(item => {
-                const n = parseInt(item.number, 10);
-                if (!isNaN(n)) {
-                    if (n >= 5) bigCount++; else smallCount++;
-                    if (n % 2 === 1) greenCount++; else redCount++;
-                }
-            });
-
-            let hash = 0;
-            const seed = period + "_IND_BD_LIVE_30S_" + (sample[0]?.number ?? "0");
-            for (let i = 0; i < seed.length; i++) {
-                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-                hash |= 0;
-            }
-
-            let targetSize;
-            if (sample.length >= 4) {
-                const last0 = parseInt(sample[0].number, 10) >= 5 ? "BIG" : "SMALL";
-                const last1 = parseInt(sample[1].number, 10) >= 5 ? "BIG" : "SMALL";
-                const last2 = parseInt(sample[2].number, 10) >= 5 ? "BIG" : "SMALL";
-                if (last0 === last1 && last1 === last2) {
-                    targetSize = (last0 === "BIG") ? "SMALL" : "BIG";
-                } else {
-                    targetSize = (bigCount <= smallCount) ? "BIG" : "SMALL";
-                }
-            } else {
-                targetSize = (Math.abs(hash) % 2 === 0) ? "BIG" : "SMALL";
-            }
-
-            const preferOdd = (greenCount <= redCount);
-            const candidates = targetSize === "SMALL"
-                ? (preferOdd ? [1, 3] : [0, 2, 4])
-                : (preferOdd ? [5, 7, 9] : [6, 8]);
-
-            const targetNumber = candidates[Math.abs(hash) % candidates.length];
-            const colorResult = (targetNumber % 2 === 1) ? "GREEN" : "RED";
-            const imageUrl = (targetSize === "SMALL") ? SMALL_IMAGES[targetNumber] : BIG_IMAGES[targetNumber - 5];
-            const percent = 89 + (Math.abs(hash >> 2) % 10);
-
-            return { size: targetSize, number: targetNumber, color: colorResult, image: imageUrl, percent: percent };
-        }
-
-        function triggerNextHack() {
-            if (!_active || !navigator.onLine || isHacking) return;
-            if (controlState.paused || controlState.maint || controlState.kill) return;
-
-            const sec = Math.floor((Date.now() + serverTimeOffset) / 1000);
-            let rem = 30 - (sec % 30);
-            if (rem === 30) rem = 0;
-            const signalScreen = document.getElementById('signalScreen');
-
-            if (rem <= 6 || rem === 0) {
-                lastRenderedKey = "ANALYZING";
-                setHudStatus("BET_FREEZE_3S");
-                signalScreen.classList.remove('glow-green', 'glow-red');
-                document.getElementById('predictionOutput').innerHTML = renderSignalLoader('WAIT NEXT ROUND');
-                return;
-            }
-            if (!lastP) {
-                lastRenderedKey = "SYNCING";
-                setHudStatus(" রিকুয়েস্ট");
-                signalScreen.classList.remove('glow-green', 'glow-red');
-                document.getElementById('predictionOutput').innerHTML = renderSignalLoader('CONNECTING RTDB');
-                return;
-            }
-
-            isHacking = true;
-            lastRenderedKey = "HACKING";
-            signalScreen.classList.remove('glow-green', 'glow-red');
-
-            let countdown = 5;
-            document.getElementById('predictionOutput').innerHTML = render5SecLoader(countdown);
-
-            if (hackInterval) clearInterval(hackInterval);
-            hackInterval = setInterval(() => {
-                countdown--;
-                const numEl = document.getElementById('hackCountdownNum');
-                if (numEl && countdown > 0) numEl.innerText = countdown;
-            }, 1000);
-
-            setTimeout(() => {
-                clearInterval(hackInterval);
-                hackInterval = null;
-                isHacking = false;
-
-                const targetPeriod = lastP ? String(lastP) : null;
-                if (!targetPeriod) { lastRenderedKey = null; loop(); return; }
-
-                const result = analyzeQuantumSignal(targetPeriod);
-                currentSignal = { period: targetPeriod, ...result };
-                predictedSignals[targetPeriod] = currentSignal;
-                unlockedPeriod = targetPeriod;
-                setHudStatus(currentSignal.size === "BIG" ? "BIG_SIGNAL_LIVE" : "SMALL_SIGNAL_LIVE");
-                lastRenderedKey = null;
-                loop();
-            }, 5000);
-        }
-
-        function loop() {
-            if (!_active) return;
-            if (!navigator.onLine) { document.getElementById('timer').innerText = "--"; return; }
-
-            const nowMs = Date.now() + serverTimeOffset;
-            const sec = Math.floor(nowMs / 1000);
-            const pBox = document.getElementById('periodID');
-            pBox.innerHTML = lastP
-                ? `MKT <span class="id-short">#${String(lastP).slice(-5)}</span>`
-                : `MKT <span class="id-short">SYNC</span>`;
-
-            let rem = 30 - (sec % 30);
-            if (rem === 30) rem = 0;
-            document.getElementById('timer').innerText = rem < 10 ? "0" + rem : rem;
-
-            document.getElementById('timerBadge').classList.toggle('urgent', rem <= 6);
-
-            const timerBar = document.getElementById('timerBar');
-            timerBar.style.width = ((rem / 30) * 100) + "%";
-            timerBar.style.background = (rem <= 6)
-                ? "linear-gradient(90deg, #ff2e55, #ff9100)"
-                : "linear-gradient(90deg, #00ff88, #00e5ff)";
-
-            if (isHacking) return;
-
-            const outputWrapper = document.getElementById('predictionOutput');
-            const signalScreen = document.getElementById('signalScreen');
-
-            // Control Overrides (ADMIN_HOLD_30S / MAINT_30S_MODE)
-            if (controlState.maint) {
-                if (lastRenderedKey !== "MAINT") {
-                    lastRenderedKey = "MAINT";
-                    signalScreen.classList.remove('glow-green', 'glow-red');
-                    outputWrapper.innerHTML = renderSignalLoader('MAINTENANCE MODE');
-                }
-                return;
-            }
-            if (controlState.paused) {
-                if (lastRenderedKey !== "PAUSED") {
-                    lastRenderedKey = "PAUSED";
-                    signalScreen.classList.remove('glow-green', 'glow-red');
-                    outputWrapper.innerHTML = renderSignalLoader('ADMIN HOLD 30S');
-                }
-                return;
-            }
-
-            const activePeriod = lastP ? String(lastP) : null;
-            const isUnlocked = activePeriod && unlockedPeriod === activePeriod;
-
-            if (rem === 0 || (rem <= 6 && !isUnlocked) || (rem <= 2 && isUnlocked)) {
-                if (lastRenderedKey !== "ANALYZING") {
-                    lastRenderedKey = "ANALYZING";
-                    setHudStatus(rem === 0 ? "DRAW_PENDING_30S" : "BET_FREEZE_3S");
-                    signalScreen.classList.remove('glow-green', 'glow-red');
-                    outputWrapper.innerHTML = renderSignalLoader('ANALYZING 30S');
-                }
-            } else if (!isUnlocked) {
-                if (lastRenderedKey !== "STANDBY") {
-                    lastRenderedKey = "STANDBY";
-                    setHudStatus(rem >= 26 ? "PERIOD_OPEN_30S" : "MARKET_WARMUP");
-                    signalScreen.classList.remove('glow-green', 'glow-red');
-                    outputWrapper.innerHTML = `
-                        <div class="standby-box">
-                            <div class="radar-dot"></div>
-                            <span class="standby-txt">TAP NEXT HACK</span>
-                        </div>
-                    `;
-                }
-            } else {
-                if (!currentSignal || String(currentSignal.period) !== activePeriod) {
-                    currentSignal = { period: activePeriod, ...analyzeQuantumSignal(activePeriod) };
-                }
-                if (rem <= 5 && rem > 2) setHudStatus("CUTOFF_WARN_5S");
-
-                const renderKey = `${currentSignal.period}_${currentSignal.size}_${currentSignal.number}`;
-                if (lastRenderedKey !== renderKey) {
-                    lastRenderedKey = renderKey;
-                    const isGreen = currentSignal.color === "GREEN";
-                    signalScreen.classList.remove('glow-green', 'glow-red');
-                    signalScreen.classList.add(isGreen ? 'glow-green' : 'glow-red');
-
-                    outputWrapper.innerHTML = `
-                        <div class="output-row">
-                            <div class="signal-left-col">
-                                <span class="size-txt res-${currentSignal.size.toLowerCase()}">${currentSignal.size}</span>
-                                <span class="color-pill ${isGreen ? 'cp-green' : 'cp-red'}"><span class="cp-dot"></span>${currentSignal.color}</span>
-                            </div>
-                            <div class="ball-ring-outer">
-                                <div class="ball-ring-spin"></div>
-                                <div class="ball-ring-wrap">
-                                    <img src="${currentSignal.image}" alt="${currentSignal.size}" class="signal-ball-img" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="signal-percent-wrap">
-                            <div class="percent-top-row">
-                                <span class="percent-label">WIN PROBABILITY</span>
-                                <span class="percent-val">${currentSignal.percent}%</span>
-                            </div>
-                            <div class="percent-track">
-                                <div class="percent-fill" style="width: ${currentSignal.percent}%;"></div>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-        }
-    </script>
+  </div>
+
+  <div id="toastBox"></div>
+
+<script>
+const firebaseConfig = {
+                apiKey: "AIzaSyBPBQOeApFZQwGX8G4mZxhY5C2jjN6VWmU",
+                authDomain: "dkwin-panel-ai.firebaseapp.com",
+                databaseURL: "https://dkwin-panel-ai-default-rtdb.firebaseio.com",
+                projectId: "dkwin-panel-ai",
+                storageBucket: "dkwin-panel-ai.firebasestorage.app",
+                messagingSenderId: "925573387640",
+                appId: "1:925573387640:web:8faf648b0b89933c89e48d",
+                measurementId: "G-X3ZFCRWEH8"
+};
+/* ==========================================
+⚙️ পাসওয়ার্ড ও বলের ইমেজ
+========================================== */
+var PANEL_PASSWORD = "VIP1009";
+const SMALL_IMAGES = [
+  "https://i.postimg.cc/Dmjb4krJ/small1.png",
+  "https://i.postimg.cc/wyx73076/small2.png",
+  "https://i.postimg.cc/Fk7zVzyk/small3.png",
+  "https://i.postimg.cc/mhDPsXvB/small4.png",
+  "https://i.postimg.cc/DmM8yQhY/small5.png"
+];
+const BIG_IMAGES = [
+  "https://i.postimg.cc/hXFvVSfp/big1.png",
+  "https://i.postimg.cc/jWcjVPvW/big2.png",
+  "https://i.postimg.cc/ftbRMygq/big3.png",
+  "https://i.postimg.cc/ftbRMyrR/big4.png",
+  "https://i.postimg.cc/jnwqJ9TX/big5.png"
+];
+
+/* ==========================================
+🪟 ফ্লোটিং উইন্ডো ও বাটন ড্র্যাগ সিস্টেম
+========================================== */
+var hgzyFloatBtn = document.getElementById('hgzyFloatBtn');
+var hgzyWindow = document.getElementById('hgzyWindow');
+var hgzyDragBar = document.getElementById('hgzyDragBar');
+
+function openHgzyWindow() {
+  if (!navigator.onLine) return;
+  hgzyFloatBtn.classList.add('hidden');
+  hgzyWindow.classList.remove('closed');
+  if (!isAuthenticated) {
+    setTimeout(function () {
+      var el = document.getElementById('passIn');
+      if (el) el.focus();
+    }, 150);
+  } else {
+    fetchHistory();
+  }
+}
+
+function closeHgzyWindow() {
+  hgzyWindow.classList.add('closed');
+  if (navigator.onLine) hgzyFloatBtn.classList.remove('hidden');
+}
+
+/* Floating Icon Drag & Tap */
+var hBtnX = 16, hBtnY = 18;
+var hBtnDragging = false, hBtnMoved = false;
+var hBtnStartX = 0, hBtnStartY = 0, hBtnOffX = 0, hBtnOffY = 0;
+
+function startHBtnDrag(cx, cy) {
+  if (!navigator.onLine) return;
+  hBtnDragging = true;
+  hBtnMoved = false;
+  hBtnStartX = cx;
+  hBtnStartY = cy;
+  hBtnOffX = hBtnX;
+  hBtnOffY = hBtnY;
+  hgzyFloatBtn.classList.add('dragging');
+}
+function moveHBtnDrag(cx, cy) {
+  if (!hBtnDragging) return;
+  var dx = cx - hBtnStartX;
+  var dy = cy - hBtnStartY;
+  if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hBtnMoved = true;
+  var sz = hgzyFloatBtn.offsetWidth || 56;
+  hBtnX = Math.max(0, Math.min(hBtnOffX + dx, window.innerWidth - sz));
+  hBtnY = Math.max(0, Math.min(hBtnOffY + dy, window.innerHeight - sz));
+  hgzyFloatBtn.style.left = hBtnX + 'px';
+  hgzyFloatBtn.style.top = hBtnY + 'px';
+}
+function endHBtnDrag() {
+  if (!hBtnDragging) return;
+  hBtnDragging = false;
+  hgzyFloatBtn.classList.remove('dragging');
+  if (!hBtnMoved) openHgzyWindow();
+}
+
+hgzyFloatBtn.addEventListener('touchstart', function (e) { startHBtnDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+hgzyFloatBtn.addEventListener('touchmove', function (e) { e.preventDefault(); moveHBtnDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+hgzyFloatBtn.addEventListener('touchend', function (e) { if (!hBtnMoved) e.preventDefault(); endHBtnDrag(); });
+hgzyFloatBtn.addEventListener('mousedown', function (e) { e.preventDefault(); startHBtnDrag(e.clientX, e.clientY); });
+window.addEventListener('mousemove', function (e) { moveHBtnDrag(e.clientX, e.clientY); });
+window.addEventListener('mouseup', endHBtnDrag);
+
+/* Compact Window Drag (from top bar) */
+var wActive = false, wCurX = 0, wCurY = 0, wInitX = 0, wInitY = 0;
+function startWDrag(e) {
+  if (e.target.closest('button, input')) return;
+  var cx = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+  var cy = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+  wInitX = cx - wCurX;
+  wInitY = cy - wCurY;
+  wActive = true;
+  hgzyWindow.classList.add('dragging');
+}
+function moveWDrag(e) {
+  if (!wActive) return;
+  e.preventDefault();
+  var cx = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+  var cy = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+  var rect = hgzyWindow.getBoundingClientRect();
+  var baseLeft = rect.left - wCurX;
+  var baseTop = rect.top - wCurY;
+  wCurX = Math.max(-baseLeft, Math.min(cx - wInitX, window.innerWidth - rect.width - baseLeft));
+  wCurY = Math.max(-baseTop, Math.min(cy - wInitY, window.innerHeight - rect.height - baseTop));
+  hgzyWindow.style.transform = 'translate3d(' + wCurX + 'px, ' + wCurY + 'px, 0)';
+}
+function endWDrag() {
+  if (!wActive) return;
+  wActive = false;
+  hgzyWindow.classList.remove('dragging');
+}
+hgzyDragBar.addEventListener('mousedown', startWDrag);
+hgzyDragBar.addEventListener('touchstart', startWDrag, { passive: true });
+window.addEventListener('mousemove', moveWDrag);
+window.addEventListener('touchmove', moveWDrag, { passive: false });
+window.addEventListener('mouseup', endWDrag);
+window.addEventListener('touchend', endWDrag);
+
+/* ==========================================
+✨ চলমান ও লাফানো লেটার কোড (Bouncing Codes)
+========================================== */
+var codeFxActive = true;
+(function initBouncingCodes() {
+  var tokens = ["H", "G", "Z", "Y", "3", "0", "S", "A", "I", "X", "7", "9", "V", "P", "N", "1", "8", "K", "W", "4", "C", "2", "R", "5"];
+  var track = document.getElementById('bouncingCodeTrack');
+  function renderCodes() {
+    var html = '';
+    for (var i = 0; i < 24; i++) {
+      var ch = tokens[Math.floor(Math.random() * tokens.length)];
+      var delay = (i * 0.08).toFixed(2);
+      html += `<span class="bc-char" style="animation-delay:${delay}s">${ch}</span>`;
+    }
+    track.innerHTML = html;
+  }
+  renderCodes();
+  setInterval(function () {
+    if (!codeFxActive) return;
+    var els = track.querySelectorAll('.bc-char');
+    for (var j = 0; j < 4; j++) {
+      if (els.length > 0) {
+        var idx = Math.floor(Math.random() * els.length);
+        els[idx].textContent = tokens[Math.floor(Math.random() * tokens.length)];
+      }
+    }
+  }, 500);
+})();
+function toggleBouncingCode() {
+  codeFxActive = !codeFxActive;
+  document.getElementById('bouncingCodeBox').classList.toggle('hide', !codeFxActive);
+  document.getElementById('codeFxToggleBtn').classList.toggle('on', codeFxActive);
+  toast(codeFxActive ? 'LIVE CODE FX ON ✓' : 'LIVE CODE FX OFF');
+}
+
+/* ==========================================
+✨ LETTER FX — শুধু চলাচল ও লাফালাফি
+========================================== */
+var letterFxActive = true;
+(function initLetterFx() {
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  var track = document.getElementById('letterFxTrack');
+  var html = '';
+  for (var i = 0; i < 20; i++) {
+    var ch = letters[Math.floor(Math.random() * letters.length)];
+    var delay = (i * 0.06).toFixed(2);
+    html += '<span class="lf-char" style="animation-delay:' + delay + 's">' + ch + '</span>';
+  }
+  track.innerHTML = html;
+})();
+function toggleLetterFx() {
+  letterFxActive = !letterFxActive;
+  document.getElementById('letterFxBox').classList.toggle('hide', !letterFxActive);
+  document.getElementById('letterFxBtn').classList.toggle('on', letterFxActive);
+  toast(letterFxActive ? 'LETTER FX ON ✓' : 'LETTER FX OFF');
+}
+
+/* ==========================================
+🛡️ VPN ও ১২টি সেটিংস মডিউল (সব শুরুতে OFF)
+========================================== */
+var vpnMasterOn = false;
+var vpnBusy = false;
+var soundEnabled = true;
+var wlFilter = "ALL";
+var lastSignalObj = null;
+var settingsModules = [
+  { id: 1, name: "VIP VPN PROXY TUNNEL", desc: "SG-NODE ENCRYPTED SERVER", icon: "fa-shield-halved", on: false, loading: false },
+  { id: 2, name: "30S MARKET LIVE SYNC", desc: "WINGO 30S REALTIME STREAM", icon: "fa-satellite-dish", on: false, loading: false },
+  { id: 3, name: "AI PREDICTOR CORE v3.0", desc: "NEURAL NUMBER DECODER", icon: "fa-microchip", on: false, loading: false },
+  { id: 4, name: "SHORT PERIOD EXTRACTOR", desc: "4-DIGIT ISSUE PARSER", icon: "fa-hashtag", on: false, loading: false },
+  { id: 5, name: "COLOR MATRIX LOCK", desc: "RED / GREEN / VIOLET ENGINE", icon: "fa-palette", on: false, loading: false },
+  { id: 6, name: "BIG / SMALL VOLATILITY", desc: "SIZE TREND DETECTOR", icon: "fa-chart-area", on: false, loading: false },
+  { id: 7, name: "JACKPOT WIN OVERLAY", desc: "FLOATING WIN/LOSS POPUP", icon: "fa-trophy", on: false, loading: false },
+  { id: 8, name: "AUTO RESULT MATCHER", desc: "INSTANT WIN/LOSS LOGGING", icon: "fa-check-double", on: false, loading: false },
+  { id: 9, name: "ANTI-LOSS SHIELD GUARD", desc: "SIGNAL STABILITY FILTER", icon: "fa-user-shield", on: false, loading: false },
+  { id: 10, name: "TURBO NODE LATENCY", desc: "FAST 3S SERVER REFRESH", icon: "fa-bolt", on: false, loading: false },
+  { id: 11, name: "VOICE ALERT SYNTHESIZER", desc: "AUDIO WIN/LOSS ANNOUNCE", icon: "fa-volume-high", on: false, loading: false },
+  { id: 12, name: "STEALTH FIREWALL MODE", desc: "BYPASS & TERMINAL PROTECT", icon: "fa-lock", on: false, loading: false }
+];
+function isSystemReady() {
+  var onCount = settingsModules.filter(m => m.on).length;
+  return vpnMasterOn && onCount === 12;
+}
+function selectLoginServer(btn, srv) {
+  document.querySelectorAll('.lgn-srv-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lgnSrvTxt').innerHTML = '<i class="fas fa-server"></i> ' + srv;
+}
+function selectGameLogo(el, name) {
+  document.querySelectorAll('.g-logo-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  var lbl = document.getElementById('activeGameLabel');
+  if (lbl) lbl.textContent = name;
+  toast(name + ' সিলেক্ট করা হয়েছে ✓');
+}
+function renderSettingsModules() {
+  var grid = document.getElementById('modGrid');
+  var html = '';
+  settingsModules.forEach(function (m, idx) {
+    var cls = m.loading ? 'loading' : (m.on ? 'on' : '');
+    var swCls = m.loading ? 'loading' : (m.on ? 'on' : '');
+    var statusTxt = m.loading ? 'CONNECTING...' : (m.on ? 'ACTIVE · ON' : 'OFFLINE · OFF');
+    html += `
+    <div class="mod-item ${cls}">
+      <div class="mod-left">
+        <div class="mod-ico"><i class="fas ${m.icon}"></i></div>
+        <div>
+          <div class="mod-name">${idx + 1}. ${m.name}</div>
+          <div class="mod-desc">${m.desc} · <b>${statusTxt}</b></div>
+        </div>
+      </div>
+      <button type="button" class="switch-btn ${swCls}" onclick="toggleSingleModule(${m.id})"></button>
+    </div>`;
+  });
+  grid.innerHTML = html;
+  updateVpnStatusUI();
+}
+function updateVpnStatusUI() {
+  var onCount = settingsModules.filter(m => m.on).length;
+  var ready = isSystemReady();
+  document.getElementById('modActiveCount').textContent = onCount + ' / 12 ON';
+  document.getElementById('vpnMiniPill').textContent = ready ? 'VPN: ON (12/12)' : 'VPN: OFF (' + onCount + '/12)';
+  document.getElementById('vpnMiniPill').classList.toggle('on', ready);
+  document.getElementById('vpnHeaderDot').classList.toggle('off', !ready);
+  document.getElementById('setDotAlert').classList.toggle('ok', ready);
+  document.getElementById('vgStatusPill').textContent = 'VPN: ' + (vpnMasterOn ? 'ON' : 'OFF') + ' · ' + onCount + ' / 12 MODULES ON';
+  document.getElementById('vpnGateLock').classList.toggle('hide', ready);
+  document.getElementById('signalMainWrapper').classList.toggle('unlocked', ready);
+  var pwrBtn = document.getElementById('vpnPowerBtn');
+  var allBtn = document.getElementById('vpnAllBtn');
+  var mTitle = document.getElementById('vpnMasterTitle');
+  var mSub = document.getElementById('vpnMasterSub');
+  if (!vpnBusy) {
+    pwrBtn.className = 'vpn-power-btn' + (ready ? ' connected' : '');
+    allBtn.className = 'vpn-all-btn' + (ready ? ' connected' : '');
+    allBtn.innerHTML = ready ? '<i class="fas fa-check-circle"></i> VPN CONNECTED &amp; ALL 12 ACTIVE' : '<i class="fas fa-bolt"></i> CONNECT VPN &amp; TURN ON ALL 12 OPTIONS';
+    mTitle.textContent = ready ? 'VPN & 12 MODULES CONNECTED' : 'VPN DISCONNECTED';
+    mTitle.style.color = ready ? '#00ff66' : '#ff6b7d';
+    mSub.textContent = ready ? 'সবগুলো অপশন চালু হয়েছে — Dashboard-এ সিগন্যাল প্যানেল চালু!' : 'সিগন্যাল প্যানেল চালু করতে VPN এবং নিচের ১২টি অপশন ON করুন';
+  }
+}
+function toggleSingleModule(id) {
+  if (vpnBusy) return;
+  var mod = settingsModules.find(m => m.id === id);
+  if (!mod || mod.loading) return;
+  if (mod.on) {
+    mod.on = false;
+    vpnMasterOn = false;
+    renderSettingsModules();
+    toast(mod.name + ' OFF করা হয়েছে — সিগন্যাল প্যানেল লক!', true);
+    return;
+  }
+  mod.loading = true;
+  renderSettingsModules();
+  setTimeout(function () {
+    mod.loading = false;
+    mod.on = true;
+    if (settingsModules.every(m => m.on)) vpnMasterOn = true;
+    renderSettingsModules();
+    toast(mod.name + ' ON হয়েছে ✓');
+  }, 500);
+}
+function toggleAllVpnAndSettings() {
+  if (vpnBusy) return;
+  if (isSystemReady()) {
+    vpnMasterOn = false;
+    settingsModules.forEach(m => { m.on = false; m.loading = false; });
+    renderSettingsModules();
+    toast('VPN ও ১২টি অপশন OFF করা হয়েছে', true);
+    return;
+  }
+  vpnBusy = true;
+  var pwrBtn = document.getElementById('vpnPowerBtn');
+  var mTitle = document.getElementById('vpnMasterTitle');
+  var progWrap = document.getElementById('vpnProgWrap');
+  var progTxt = document.getElementById('vpnProgTxt');
+  var progFill = document.getElementById('vpnProgFill');
+  pwrBtn.className = 'vpn-power-btn loading';
+  mTitle.textContent = 'CONNECTING VPN & LOADING...';
+  mTitle.style.color = '#ffd21f';
+  progWrap.classList.add('show');
+  progFill.style.width = '0%';
+  var step = 0;
+  var total = settingsModules.length;
+  var timer = setInterval(function () {
+    if (step < total) {
+      settingsModules[step].loading = true;
+      if (step > 0) {
+        settingsModules[step - 1].loading = false;
+        settingsModules[step - 1].on = true;
+      }
+      var pct = Math.round(((step + 1) / total) * 100);
+      progTxt.textContent = 'LOADING: ' + settingsModules[step].name + ' (' + pct + '%)';
+      progFill.style.width = pct + '%';
+      renderSettingsModules();
+      step++;
+    } else {
+      clearInterval(timer);
+      settingsModules[total - 1].loading = false;
+      settingsModules[total - 1].on = true;
+      vpnMasterOn = true;
+      vpnBusy = false;
+      progWrap.classList.remove('show');
+      renderSettingsModules();
+      toast('VPN কানেক্ট হয়েছে! সিগন্যাল প্যানেল এখন চালু ✓');
+      switchTab('dash');
+    }
+  }, 170);
+}
+
+/* ==========================================
+🟩 স্পষ্ট ও উজ্জ্বল গ্রীন ম্যাট্রিক্স লেটার কোড (উপর থেকে নিচে)
+========================================== */
+var isAuthenticated = false;
+(function initMatrix() {
+  var canvas = document.getElementById('matrixCanvas');
+  var bodyEl = document.querySelector('.hgzy-body');
+  var ctx = canvas.getContext('2d');
+  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789HGZY";
+  var fontSize = 13;
+  var columns, drops;
+  function resize() {
+    canvas.width = (bodyEl && bodyEl.clientWidth) ? bodyEl.clientWidth : 276;
+    canvas.height = (bodyEl && bodyEl.clientHeight) ? bodyEl.clientHeight : 400;
+    columns = Math.max(1, Math.floor(canvas.width / fontSize));
+    drops = [];
+    for (var c = 0; c < columns; c++) {
+      drops[c] = Math.floor(Math.random() * -20);
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  setInterval(function () {
+    ctx.fillStyle = "rgba(1, 10, 4, 0.16)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "bold " + fontSize + "px 'JetBrains Mono', monospace";
+    for (var i = 0; i < drops.length; i++) {
+      var text = chars[Math.floor(Math.random() * chars.length)];
+      var x = i * fontSize;
+      var y = drops[i] * fontSize;
+      /* Bright glowing head letter + crisp green trail */
+      ctx.fillStyle = "#c8ffe0";
+      ctx.fillText(text, x, y);
+      if (y - fontSize > 0) {
+        var prevChar = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillStyle = "#00ff66";
+        ctx.fillText(prevChar, x, y - fontSize);
+      }
+      if (y > canvas.height && Math.random() > 0.96) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }, 65);
+})();
+
+/* ==========================================
+🔧 কোর স্টেট ও ফাংশন (শুধু 30S মার্কেট)
+========================================== */
+var historyData = [];
+var latestNext4 = "";
+var pendingSignals = [];
+var stats = { win: 0, loss: 0 };
+var signalLogs = [];
+var apiTimer = null;
+
+function getBallImage(num) {
+  num = parseInt(num);
+  if (num >= 0 && num <= 4) return SMALL_IMAGES[num];
+  if (num >= 5 && num <= 9) return BIG_IMAGES[num - 5];
+  return SMALL_IMAGES[0];
+}
+function getSize(n) { return n >= 5 ? 'BIG' : 'SMALL'; }
+function getBallColorInfo(n) {
+  if (n === 0) return { label: "RED + VIOLET", cls: "vio" };
+  if (n === 5) return { label: "GREEN + VIOLET", cls: "vio" };
+  if ([1, 3, 7, 9].includes(n)) return { label: "GREEN", cls: "grn" };
+  return { label: "RED", cls: "red" };
+}
+function getChipClass(n) {
+  if (n === 0) return "v0";
+  if (n === 5) return "v5";
+  return [1, 3, 7, 9].includes(n) ? "g" : "r";
+}
+function toast(msg, isErr) {
+  var box = document.getElementById('toastBox');
+  var el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () { el.remove(); }, 2500);
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  var btn = document.getElementById('soundToggleBtn');
+  btn.classList.toggle('on', soundEnabled);
+  btn.innerHTML = soundEnabled ? '<i class="fas fa-volume-high"></i> SND' : '<i class="fas fa-volume-xmark"></i> MUTE';
+  toast(soundEnabled ? 'ভয়েস সাউন্ড ON ✓' : 'ভয়েস সাউন্ড MUTE');
+}
+function copyLastSignal() {
+  if (!lastSignalObj) {
+    toast('আগে একটি সিগন্যাল বের করুন!', true);
+    return;
+  }
+  var txt = 'HGZY iIGNICE 30S | Period #' + lastSignalObj.last4 + ' => ' + lastSignalObj.size + ' [' + lastSignalObj.num + ']';
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+  toast('কপি হয়েছে: #' + lastSignalObj.last4 + ' ' + lastSignalObj.size);
+}
+function announceResult(isWin) {
+  if (!soundEnabled) return;
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var utter = new SpeechSynthesisUtterance(isWin ? "Jackpot Win!" : "Loss!");
+      utter.lang = "en-US";
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+  } catch (e) {}
+}
+function checkInternet() {
+  var online = navigator.onLine;
+  document.body.classList.toggle('no-internet', !online);
+  if (online) {
+    if (!isAuthenticated) document.getElementById('passOverlay').classList.add('show');
+    else document.getElementById('panelWrap').classList.add('vis');
+  }
+}
+window.addEventListener('online', checkInternet);
+window.addEventListener('offline', checkInternet);
+checkInternet();
+
+function updateClockAndMarketTimer() {
+  var n = new Date();
+  var h = n.getHours(), m = n.getMinutes(), s = n.getSeconds();
+  var t = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  document.getElementById('clockTxt').textContent = t;
+  document.getElementById('lgnClock').textContent = t;
+  var rem = 30 - (s % 30);
+  var timeEl = document.getElementById('timeRemainingEl');
+  var barEl = document.getElementById('timerProgressBar');
+  timeEl.textContent = '00:' + String(rem).padStart(2, '0');
+  document.getElementById('waitSecTxt').textContent = 'Wait: ' + rem + 's';
+  barEl.style.width = Math.max(0, Math.min(100, (rem / 30) * 100)) + '%';
+  var isUrgent = rem <= 5;
+  timeEl.classList.toggle('urgent', isUrgent);
+  barEl.classList.toggle('urgent', isUrgent);
+}
+setInterval(updateClockAndMarketTimer, 500);
+updateClockAndMarketTimer();
+
+var passIn = document.getElementById('passIn');
+var passToggle = document.getElementById('passToggle');
+passToggle.addEventListener('click', function () {
+  var isP = passIn.type === 'password';
+  passIn.type = isP ? 'text' : 'password';
+  passToggle.innerHTML = isP ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+});
+function runBootSequence(callback) {
+  var boot = document.getElementById('bootOverlay');
+  var linesBox = document.getElementById('bootLines');
+  var bar = document.getElementById('bootBarFill');
+  var msgs = [
+    "BIOS v3.7.2 ... OK",
+    "HGZY iIGNICE GREEN VIP CORE ... OK",
+    "LOADING MATRIX INTERFACE ... OK",
+    "MOUNTING 12 VPN MODULES [LOCKED] ... OK",
+    "CONNECTING WINGO 30S NODE ... OK",
+    "SYSTEM READY."
+  ];
+  linesBox.innerHTML = "";
+  bar.style.width = "0%";
+  boot.classList.add('show');
+  var i = 0;
+  var iv = setInterval(function () {
+    if (i < msgs.length) {
+      var div = document.createElement('div');
+      div.textContent = "> " + msgs[i];
+      linesBox.appendChild(div);
+      bar.style.width = Math.round(((i + 1) / msgs.length) * 100) + "%";
+      i++;
+    } else {
+      clearInterval(iv);
+      setTimeout(function () {
+        boot.classList.remove('show');
+        callback();
+      }, 320);
+    }
+  }, 180);
+}
+function unlockPanel() {
+  if (passIn.value.trim() === PANEL_PASSWORD) {
+    isAuthenticated = true;
+    document.getElementById('passOverlay').classList.remove('show');
+    runBootSequence(function () {
+      document.getElementById('panelWrap').classList.add('vis');
+      renderSettingsModules();
+      toast('আনলক হয়েছে! সিগন্যাল চালাতে Settings থেকে VPN ON করুন');
+      fetchHistory();
+      if (apiTimer) clearInterval(apiTimer);
+      apiTimer = setInterval(fetchHistory, 3000);
+    });
+  } else {
+    document.getElementById('lgnErr').textContent = "WRONG PASSWORD! TRY AGAIN";
+    setTimeout(function () { document.getElementById('lgnErr').textContent = ""; }, 2000);
+  }
+}
+document.getElementById('lgnBtn').addEventListener('click', unlockPanel);
+passIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlockPanel(); });
+
+var pInput = document.getElementById('period4Input');
+pInput.addEventListener('input', function () {
+  this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+});
+function fillNextPeriod() {
+  if (latestNext4 && /^\d{4}$/.test(latestNext4)) {
+    pInput.value = latestNext4;
+    toast('AUTO FILLED: #' + latestNext4);
+  } else {
+    toast('লাইভ মার্কেট সিঙ্ক হচ্ছে, একটু অপেক্ষা করুন...', true);
+  }
+}
+function switchTab(tab) {
+  document.getElementById('tabDash').classList.toggle('active', tab === 'dash');
+  document.getElementById('tabAct').classList.toggle('active', tab === 'act');
+  document.getElementById('tabSet').classList.toggle('active', tab === 'set');
+  document.getElementById('dashPanel').classList.toggle('hide', tab !== 'dash');
+  document.getElementById('actPanel').classList.toggle('vis', tab === 'act');
+  document.getElementById('setPanel').classList.toggle('vis', tab === 'set');
+}
+function generateSignal(last4) {
+  var seed = 0;
+  var fullStr = last4 + "30S";
+  for (var i = 0; i < fullStr.length; i++) seed += fullStr.charCodeAt(i) * (i + 1);
+  var num = (seed * 7 + 3) % 10;
+  return { num: num, size: getSize(num) };
+}
+function onSeeResult() {
+  if (!isSystemReady()) {
+    toast('VPN কানেক্ট ছাড়া সিগন্যাল প্যানেল চলবে না!', true);
+    switchTab('set');
+    return;
+  }
+  var val = pInput.value.trim();
+  if (!/^\d{4}$/.test(val)) {
+    toast('আগে ৪ ডিজিটের Period সংখ্যা লিখুন বা AUTO চাপুন!', true);
+    pInput.focus();
+    return;
+  }
+  document.getElementById('topResultBanner').className = 'top-result-banner';
+  document.getElementById('sigIdle').style.display = 'none';
+  document.getElementById('sigResult').style.display = 'none';
+  document.getElementById('sigLoading').style.display = 'flex';
+  document.getElementById('sigStateBadge').textContent = 'DECODING...';
+  setTimeout(function () {
+    var sig = generateSignal(val);
+    var cInfo = getBallColorInfo(sig.num);
+    document.getElementById('sigBallImg').src = getBallImage(sig.num);
+    document.getElementById('sigBallHalo').className = 'ball-halo ' + cInfo.cls;
+    document.getElementById('sigBallNumBadge').textContent = sig.num;
+    var pill = document.getElementById('sigSizePill');
+    pill.textContent = sig.size;
+    pill.className = 'size-pill ' + sig.size.toLowerCase();
+    var chip = document.getElementById('sigColorChip');
+    chip.className = 'color-chip ' + cInfo.cls;
+    document.getElementById('sigColorText').textContent = cInfo.label;
+    document.getElementById('sigPerOut').textContent = '#' + val;
+    var numOut = document.getElementById('sigNumOut');
+    numOut.textContent = sig.num;
+    numOut.className = 'round-num-circle ' + getChipClass(sig.num);
+    document.getElementById('sigLiveWl').textContent = 'WAIT';
+    document.getElementById('sigLiveWl').style.color = '#ffd21f';
+    document.getElementById('sigStateBadge').textContent = 'SIGNAL ACTIVE';
+    document.getElementById('sigLoading').style.display = 'none';
+    document.getElementById('sigResult').style.display = 'flex';
+    var sigObj = { last4: val, size: sig.size, num: sig.num, timing: '30S' };
+    lastSignalObj = sigObj;
+    if (!pendingSignals.some(function (p) { return p.last4 === val; })) {
+      pendingSignals.push(sigObj);
+    }
+    checkResult();
+  }, 650);
+}
+
+/* 🎯 WIN / LOSS ফিল্টার ও আনলিমিটেড লগ রেন্ডার (কোনো লিমিট নেই) */
+function setWlFilter(mode) {
+  wlFilter = mode;
+  document.getElementById('wlAllBtn').classList.toggle('active', mode === 'ALL');
+  document.getElementById('wlWinBtn').classList.toggle('active', mode === 'WIN');
+  document.getElementById('wlLossBtn').classList.toggle('active', mode === 'LOSS');
+  renderSignalLogs();
+}
+function clearSignalLogs() {
+  signalLogs = [];
+  renderSignalLogs();
+  toast('সিগন্যাল লগ ক্লিয়ার করা হয়েছে');
+}
+function renderSignalLogs() {
+  var winTotal = signalLogs.filter(function (x) { return x.isWin; }).length;
+  var lossTotal = signalLogs.filter(function (x) { return !x.isWin; }).length;
+  document.getElementById('wlWinBtn').textContent = 'WIN (' + winTotal + ')';
+  document.getElementById('wlLossBtn').textContent = 'LOSS (' + lossTotal + ')';
+  var filtered = signalLogs.filter(function (item) {
+    if (wlFilter === 'WIN') return item.isWin;
+    if (wlFilter === 'LOSS') return !item.isWin;
+    return true;
+  });
+  document.getElementById('shCount').textContent = filtered.length;
+  var listEl = document.getElementById('shList');
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="sh-empty">এখনো কোনো সিগন্যাল রেজাল্ট আসেনি</div>';
+    return;
+  }
+  var html = '';
+  filtered.forEach(function (item) {
+    html += `
+    <div class="sh-item ${item.isWin ? 'win-row' : 'loss-row'}">
+      <div class="sh-left">
+        <div class="sh-ball-ring">
+          <img class="sh-ball" src="${getBallImage(item.resNum)}" alt="${item.resNum}">
+        </div>
+        <div class="sh-info">
+          <span class="sh-per"><span class="sh-seq-tag">#${item.seq}</span> PERIOD #${item.period} · 30S</span>
+          <span class="sh-det">SIGNAL: ${item.predSize} [${item.predNum}] → RESULT: ${item.resSize} [${item.resNum}]</span>
+        </div>
+      </div>
+      <span class="sh-badge ${item.isWin ? 'win' : 'loss'}">
+        <i class="fas ${item.isWin ? 'fa-trophy' : 'fa-circle-xmark'}"></i>
+        ${item.isWin ? 'WIN' : 'LOSS'}
+      </span>
+    </div>`;
+  });
+  listEl.innerHTML = html;
+}
+function addSignalLog(isWin, matched, sig) {
+  signalLogs.unshift({
+    seq: signalLogs.length + 1,
+    period: String(matched.period).slice(-4),
+    predSize: sig.size,
+    predNum: sig.num,
+    resSize: matched.size,
+    resNum: matched.num,
+    isWin: isWin
+  });
+  /* আনলিমিটেড — কোনো ১০টির লিমিট নেই */
+  renderSignalLogs();
+}
+function checkResult() {
+  if (pendingSignals.length === 0 || historyData.length === 0) return;
+  var remaining = [];
+  pendingSignals.forEach(function (sig) {
+    var matched = historyData.find(function (item) { return String(item.period).slice(-4) === String(sig.last4); });
+    if (matched) {
+      var isWin = (matched.size === sig.size);
+      if (isWin) stats.win++; else stats.loss++;
+      document.getElementById('winCount').textContent = stats.win;
+      document.getElementById('lossCount').textContent = stats.loss;
+      var total = stats.win + stats.loss;
+      document.getElementById('rateVal').textContent = Math.round((stats.win / total) * 100) + '%';
+      var liveWl = document.getElementById('sigLiveWl');
+      liveWl.textContent = isWin ? 'WIN' : 'LOSS';
+      liveWl.style.color = isWin ? '#00ff66' : '#ff3b52';
+      addSignalLog(isWin, matched, sig);
+      showTopBanner(isWin, matched);
+      showJackpotModal(isWin, matched, sig);
+      announceResult(isWin);
+    } else {
+      remaining.push(sig);
+    }
+  });
+  pendingSignals = remaining;
+}
+function showTopBanner(isWin, matched) {
+  var b = document.getElementById('topResultBanner');
+  b.className = 'top-result-banner show ' + (isWin ? 'win' : 'loss');
+  document.getElementById('trbBig').textContent = isWin ? 'WIN' : 'LOSS';
+  document.getElementById('trbSub').textContent = 'PERIOD #' + String(matched.period).slice(-4) + ' | RESULT: ' + matched.size + ' [' + matched.num + ']';
+}
+function showJackpotModal(isWin, matched, sig) {
+  var ov = document.getElementById('jackpotOverlay');
+  var card = document.getElementById('jackpotCard');
+  var pill = document.getElementById('jpPill');
+  var title = document.getElementById('jpTitle');
+  var btn = document.getElementById('jpBtn');
+  var resEl = document.getElementById('jpRes');
+  card.classList.toggle('loss-mode', !isWin);
+  if (isWin) {
+    pill.textContent = "⚡ VIP JACKPOT HIT";
+    title.textContent = "✸ JACKPOT! ✸";
+    btn.textContent = "COLLECT WIN ✓";
+    resEl.className = "jp-v grn";
+    resEl.style.color = "";
+  } else {
+    pill.textContent = "⚠ RESULT UPDATE";
+    title.textContent = "LOSS!";
+    btn.textContent = "NEXT SIGNAL ↻";
+    resEl.className = "jp-v";
+    resEl.style.color = "#ff4d5e";
+  }
+  document.getElementById('jpBallImg').src = getBallImage(matched.num);
+  document.getElementById('jpPeriod').textContent = "#" + String(matched.period).slice(-4);
+  document.getElementById('jpPred').textContent = sig.size;
+  resEl.textContent = matched.size + " (" + matched.num + ")";
+  ov.classList.add('show');
+}
+function closeJackpot() {
+  document.getElementById('jackpotOverlay').classList.remove('show');
+}
+function renderHistory() {
+  if (historyData.length === 0) return;
+  var shortHtml = '';
+  historyData.slice(0, 5).forEach(function (item) {
+    shortHtml += `<span class="sb-chip ${getChipClass(item.num)}">${item.num}</span>`;
+  });
+  document.getElementById('shortBallsRow').innerHTML = shortHtml;
+  var trendHtml = '';
+  historyData.slice(0, 6).forEach(function (item) {
+    var isB = item.size === 'BIG';
+    trendHtml += `<span class="tr-dot ${isB ? 'b' : 's'}">${isB ? 'B' : 'S'}</span>`;
+  });
+  document.getElementById('trendDotsRow').innerHTML = trendHtml;
+  var latest = historyData[0];
+  document.getElementById('newsTickerTxt').textContent = '⚡ LIVE 30S NEWS: LAST PERIOD #' + String(latest.period).slice(-4) + ' RESULT [' + latest.num + ' · ' + latest.size + '] | NEXT PERIOD #' + latestNext4 + ' READY | VPN & 12 NODES STATUS: ' + (isSystemReady() ? 'CONNECTED ✓' : 'LOCKED 🔒') + ' ⚡';
+  var listEl = document.getElementById('hList');
+  var html = '';
+  historyData.forEach(function (item) {
+    html += `
+    <div class="h-item">
+      <span class="h-per">${item.period}</span>
+      <img class="h-ball" src="${getBallImage(item.num)}" alt="${item.num}">
+      <span class="h-sz ${item.size.toLowerCase()}">${item.size}</span>
+    </div>`;
+  });
+  listEl.innerHTML = html;
+}
+async function fetchHistory() {
+  if (!isAuthenticated || !navigator.onLine) return;
+  try {
+    var res = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?r=${Date.now()}`);
+    var json = await res.json();
+    if (json.data && json.data.list && json.data.list.length > 0) {
+      var latest = json.data.list[0];
+      latestNext4 = (BigInt(latest.issueNumber) + 1n).toString().slice(-4);
+      document.getElementById('apiHint').textContent = "NEXT: #" + latestNext4;
+      historyData = json.data.list.slice(0, 50).map(function (item) {
+        var n = parseInt(item.number);
+        return { period: item.issueNumber, num: n, size: getSize(n) };
+      });
+      renderHistory();
+      checkResult();
+    }
+  } catch (e) {
+    document.getElementById('apiHint').textContent = "SYNCING...";
+  }
+}
+</script>
 </body>
 </html>
+```
